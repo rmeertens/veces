@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spanish Learning Path A1 → B2 – Step-by-Step Course – Veces</title>
+  <meta name="description" content="A free step-by-step Spanish course from A1 to B2: 26 ordered units with grammar notes, vocabulary, quizzes, sentences and graded stories, tracked with spaced repetition.">
+  <link rel="canonical" href="https://veces.meertens.dev/path.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+    <main class="screen active">
+      <div class="page-intro">
+        <h2>Learning Path: A1 → B2</h2>
+        <p>An ordered course. Each unit teaches a few grammar points, sixteen words and sixteen practice items, then sends you to a matching verb drill and story.</p>
+      </div>
+      <div class="path-how">
+        <div><strong>1 · Read</strong>Skim the goals and grammar notes — two minutes, with audio examples.</div>
+        <div><strong>2 · Learn the words</strong>Reveal the vocabulary, then quiz it by typing.</div>
+        <div><strong>3 · Practise</strong>Do the unit quiz and translate the sentences.</div>
+        <div><strong>4 · Use it</strong>Drill the linked verbs and read the story for the unit.</div>
+        <div><strong>5 · Move on at 80%</strong>Reviews come back automatically, so keep going and return when cards are due.</div>
+      </div>
+      <div id="path-mount"></div>
+    </main>
+  </div>
+  <section id="seo-content" class="page-about">
+    <h1>Spanish Learning Path from A1 to B2</h1>
+    <p>A structured, free Spanish course following the CEFR levels A1, A2, B1 and B2. Start with greetings and the present tense, add the preterite and imperfect at A2, the subjunctive at B1, and hypotheticals, reported speech and idioms at B2.</p>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="common.js"></script>
+  <script src="curriculum-a1.js"></script>
+  <script src="curriculum-a2.js"></script>
+  <script src="curriculum-b1.js"></script>
+  <script src="curriculum-b2.js"></script>
+  <script src="curriculum-data.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const C = VecesCurriculum;
+      const esc = SpanishUtils.escapeHtml;
+      const srs = VecesSRS.loadSRS();
+      let checkpoints = {};
+      try { checkpoints = JSON.parse(localStorage.getItem('veces_checkpoints') || '{}'); } catch (e) { /* ignore */ }
+
+      const progress = new Map(C.UNITS.map(u => [u.id, C.unitProgress(u, srs)]));
+      const nextUnit = C.UNITS.find(u => progress.get(u.id).pct < 80) || null;
+
+      document.getElementById('path-mount').innerHTML = C.LEVELS.map((lv) => {
+        const units = C.unitsForLevel(lv.id);
+        const seen = units.reduce((a, u) => a + progress.get(u.id).seen, 0);
+        const total = units.reduce((a, u) => a + progress.get(u.id).total, 0);
+        const pct = total ? Math.round((seen / total) * 100) : 0;
+        const cp = checkpoints[lv.id];
+        return `
+          <section class="path-level ${lv.id.toLowerCase()}" id="${lv.id}">
+            <div class="path-level-head">
+              <h3><span class="level-badge ${lv.id.toLowerCase()}">${lv.id}</span> ${esc(lv.name)} — ${esc(lv.title)}</h3>
+              <p>${esc(lv.desc)}</p>
+              <div class="chip-row">${lv.focus.map(f => `<span class="chip">${esc(f)}</span>`).join('')}</div>
+              <p class="outcome"><strong>After ${lv.id}:</strong> ${esc(lv.outcome)}</p>
+              <div class="path-meter">
+                <span>${units.length} units</span>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <span>${pct}%</span>
+              </div>
+            </div>
+            <div class="unit-list">
+              ${units.map((u) => {
+                const p = progress.get(u.id);
+                const cls = p.pct >= 80 ? 'done' : (p.pct > 0 ? 'started' : '');
+                return `
+                  <a class="unit-card ${cls} ${nextUnit && nextUnit.id === u.id ? 'next' : ''}" href="lesson.html?u=${u.id}">
+                    <div class="unit-num">${p.pct >= 80 ? '✓' : u.n}</div>
+                    <div>
+                      <div class="unit-title">${esc(u.title)}<em lang="es">${esc(u.es)}</em></div>
+                      <div class="unit-sub">${u.grammar.map(g => esc(g.pattern)).join(' · ')}</div>
+                    </div>
+                    <div class="unit-pct">${nextUnit && nextUnit.id === u.id ? '<strong>Up next</strong>' : `${p.pct}%`}
+                      <div class="progress-track"><div class="progress-fill" style="width:${p.pct}%"></div></div>
+                    </div>
+                  </a>`;
+              }).join('')}
+              <a class="unit-card checkpoint ${cp >= 80 ? 'done' : ''}" href="lesson.html?check=${lv.id}">
+                <div class="unit-num">${cp >= 80 ? '✓' : '★'}</div>
+                <div>
+                  <div class="unit-title">${lv.id} checkpoint</div>
+                  <div class="unit-sub">20 mixed questions from every ${lv.id} unit. Score 80% before moving up.</div>
+                </div>
+                <div class="unit-pct">${cp != null ? `Best: ${cp}%` : 'Not taken'}</div>
+              </a>
+            </div>
+          </section>`;
+      }).join('');
+
+      if (location.hash) {
+        const t = document.getElementById(location.hash.slice(1));
+        if (t) t.scrollIntoView();
+      }
+    });
+  </script>
+</body>
+</html>

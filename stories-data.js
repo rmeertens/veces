@@ -188,6 +188,11 @@
     },
   ];
 
+  const Extra = global.VecesStoriesExtra || (typeof require !== 'undefined' ? require('./stories-extra.js') : null);
+  if (Extra) STORIES.push(...Extra);
+  const LV = { A1: 0, A2: 1, B1: 2, B2: 3 };
+  STORIES.sort((a, b) => LV[a.level] - LV[b.level]);
+
   global.VecesStoriesData = { STORIES };
 
   if (typeof module !== 'undefined' && module.exports) {

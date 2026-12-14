@@ -43,6 +43,11 @@
   <script src="answer-diff.js"></script>
   <script src="pronounce.js"></script>
   <script src="common.js"></script>
+  <script src="curriculum-a1.js"></script>
+  <script src="curriculum-a2.js"></script>
+  <script src="curriculum-b1.js"></script>
+  <script src="curriculum-b2.js"></script>
+  <script src="curriculum-data.js"></script>
   <script src="sentences-data.js"></script>
   <script src="tapas-sprites.js"></script>
   <script src="tapas-belt.js"></script>
@@ -53,6 +58,8 @@
       const typeChk = document.getElementById('chk-type');
       const esc = SpanishUtils.escapeHtml;
 
+      const unitId = new URLSearchParams(location.search).get('unit');
+      const unit = unitId && window.VecesCurriculum ? VecesCurriculum.getUnit(unitId) : null;
       let level = 'ALL';
       let queue = [];
       let idx = 0;
@@ -68,7 +75,7 @@
       }
 
       function build() {
-        const pool = VecesSentencesData.SENTENCES.filter(s => level === 'ALL' || s.level === level);
+        const pool = VecesSentencesData.SENTENCES.filter(s => (unit ? s.unit === unit.id : (level === 'ALL' || s.level === level)));
         const srs = VecesSRS.loadSRS();
         const now = Date.now();
         const due = pool.filter(s => srs[`s:${s.id}`] && VecesSRS.isDue(srs[`s:${s.id}`], now));
@@ -196,6 +203,11 @@
           build();
         });
       });
+      if (unit) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.remove());
+        const bar = document.querySelector('.controls-bar');
+        bar.insertAdjacentHTML('afterbegin', `<a class="pill-btn" style="text-decoration:none" href="lesson.html?u=${unit.id}">← ${unit.level} · Unit ${unit.n}: ${esc(unit.title)}</a>`);
+      }
       dirChk.addEventListener('change', render);
       typeChk.addEventListener('change', render);
 

@@ -33,6 +33,7 @@
   <script src="spanish-utils.js"></script>
   <script src="pronounce.js"></script>
   <script src="common.js"></script>
+  <script src="stories-extra.js"></script>
   <script src="stories-data.js"></script>
   <script src="tapas-sprites.js"></script>
   <script src="tapas-belt.js"></script>
@@ -189,6 +190,8 @@
       }
 
       renderList();
+      const deep = VecesStoriesData.STORIES.find(x => x.id === new URLSearchParams(location.search).get('story'));
+      if (deep) openStory(deep);
     });
   </script>
 </body>

@@ -16,7 +16,7 @@
   }
 
   function mount(container, opts) {
-    const items = opts.items.map((it, i) => ({ ...it, id: `${opts.prefix}:${i}` }));
+    const items = opts.items.map((it, i) => ({ ...it, id: it.id || `${opts.prefix}:${i}` }));
     let queue = [];
     let idx = 0;
     let answered = false;
@@ -36,6 +36,7 @@
         else later.push(it);
       }
       queue = [...shuffle(due), ...shuffle(fresh), ...shuffle(later)];
+      if (opts.limit) queue = queue.slice(0, opts.limit);
       idx = 0;
       answered = false;
       correctCount = 0;
@@ -46,10 +47,12 @@
     function render() {
       if (idx >= queue.length) {
         const pct = totalCount ? Math.round((correctCount / totalCount) * 100) : 100;
+        if (opts.onDone) opts.onDone({ correct: correctCount, total: totalCount, pct });
         container.innerHTML = `
           <div class="card empty-state">
             <h2>Round complete!</h2>
             <p class="dim">Score: <strong>${correctCount} / ${totalCount}</strong> (${pct}%).</p>
+            ${opts.doneHtml ? opts.doneHtml(pct) : ''}
             <button type="button" class="btn-primary" id="btn-gq-restart">Practice again</button>
           </div>`;
         document.getElementById('btn-gq-restart').addEventListener('click', startRound);

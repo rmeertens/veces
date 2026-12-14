@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spanish Lesson – Learning Path – Veces</title>
+  <meta name="description" content="One unit of the Veces Spanish learning path: goals, grammar notes with audio, vocabulary, a quiz, translation sentences, and a linked verb drill and story.">
+  <link rel="canonical" href="https://veces.meertens.dev/path.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+    <main class="screen active" id="lesson-mount"></main>
+  </div>
+  <section id="seo-content" class="page-about">
+    <h1>Spanish Lesson</h1>
+    <p>A single unit from the Veces A1–B2 Spanish learning path.</p>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="curriculum-a1.js"></script>
+  <script src="curriculum-a2.js"></script>
+  <script src="curriculum-b1.js"></script>
+  <script src="curriculum-b2.js"></script>
+  <script src="curriculum-data.js"></script>
+  <script src="grammar-quiz.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const C = VecesCurriculum;
+      const esc = SpanishUtils.escapeHtml;
+      const mount = document.getElementById('lesson-mount');
+      const params = new URLSearchParams(location.search);
+
+      // ── Level checkpoint ────────────────────────────────────────────────
+      const checkLevel = C.LEVELS.find(l => l.id === (params.get('check') || '').toUpperCase());
+      if (checkLevel) {
+        const idx = C.LEVELS.indexOf(checkLevel);
+        const nextLevel = C.LEVELS[idx + 1];
+        const nextHref = nextLevel ? `path.html#${nextLevel.id}` : 'path.html';
+        document.title = `${checkLevel.id} Checkpoint – Veces`;
+        mount.innerHTML = `
+          <div class="lesson-head">
+            <a class="pill-btn" style="text-decoration:none" href="path.html#${checkLevel.id}">← Learning path</a>
+            <h2><span class="level-badge ${checkLevel.id.toLowerCase()}">${checkLevel.id}</span> Checkpoint</h2>
+            <p class="dim">20 mixed questions from all ${checkLevel.id} units. Aim for 80% before moving on.</p>
+          </div>
+          <div id="quiz-mount"></div>`;
+        VecesGrammarQuiz.mount(document.getElementById('quiz-mount'), {
+          prefix: `check:${checkLevel.id}`,
+          items: C.unitsForLevel(checkLevel.id).flatMap(u => u.quiz),
+          limit: 20,
+          onDone: ({ pct }) => {
+            let cp = {};
+            try { cp = JSON.parse(localStorage.getItem('veces_checkpoints') || '{}'); } catch (e) { /* ignore */ }
+            cp[checkLevel.id] = Math.max(cp[checkLevel.id] || 0, pct);
+            localStorage.setItem('veces_checkpoints', JSON.stringify(cp));
+          },
+          doneHtml: (pct) => pct >= 80
+            ? `<p><strong>Passed.</strong> ${nextLevel ? `You are ready for ${nextLevel.id}.` : 'You have finished the path.'}</p>
+               <p><a class="btn-secondary" style="text-decoration:none;display:inline-block" href="${nextHref}">${nextLevel ? `Go to ${nextLevel.id} →` : 'Back to the path'}</a></p>`
+            : `<p>Below 80%. Revisit the ${checkLevel.id} units with the lowest progress, then try again.</p>
+               <p><a class="btn-secondary" style="text-decoration:none;display:inline-block" href="path.html#${checkLevel.id}">Review ${checkLevel.id} units</a></p>`,
+        });
+        return;
+      }
+
+      // ── Unit lesson ─────────────────────────────────────────────────────
+      const unit = C.getUnit(params.get('u')) || C.UNITS[0];
+      const i = C.UNITS.indexOf(unit);
+      const prev = C.UNITS[i - 1];
+      const next = C.UNITS[i + 1];
+      const levelUnits = C.unitsForLevel(unit.level);
+      const lastOfLevel = levelUnits[levelUnits.length - 1] === unit;
+      document.title = `${unit.level} Unit ${unit.n}: ${unit.title} – Veces`;
+
+      const linkBtns = [];
+      if (unit.links.verbs) linkBtns.push(`<a class="btn-secondary" href="verbs.html?chapter=${unit.links.verbs}">Verb drill for this unit →</a>`);
+      if (unit.links.story) linkBtns.push(`<a class="btn-secondary" href="stories.html?story=${unit.links.story}">Read the story →</a>`);
+      if (unit.links.drill) linkBtns.push(`<a class="btn-secondary" href="${unit.links.drill[0]}">${esc(unit.links.drill[1])} →</a>`);
+
+      mount.innerHTML = `
+        <div class="lesson-head path-level ${unit.level.toLowerCase()}">
+          <a class="pill-btn" style="text-decoration:none" href="path.html#${unit.level}">← Learning path</a>
+          <h2><span class="level-badge ${unit.level.toLowerCase()}">${unit.level}</span> Unit ${unit.n} of ${levelUnits.length}: ${esc(unit.title)}</h2>
+          <div class="es" lang="es">${esc(unit.es)}</div>
+          <div class="path-meter">
+            <span id="unit-pct-label"></span>
+            <div class="progress-track"><div class="progress-fill" id="unit-pct-fill"></div></div>
+          </div>
+        </div>
+
+        <section class="step">
+          <h3 class="step-title"><span class="step-n">1</span> By the end of this unit you can…</h3>
+          <div class="card"><ul class="goal-list">${unit.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>
+        </section>
+
+        <section class="step">
+          <h3 class="step-title"><span class="step-n">2</span> Grammar</h3>
+          <div class="rule-grid">
+            ${unit.grammar.map(g => `
+              <div class="rule-card">
+                <h3>${esc(g.pattern)}</h3>
+                <div class="rule-summary">${esc(g.summary)}</div>
+                <div class="rule-text">${esc(g.rule)}</div>
+                ${g.examples.map(([es, en]) => `
+                  <div class="rule-ex">
+                    <div class="ex-es" lang="es"><span>${esc(es)}</span> ${Pronounce.buttonsHtml(es.replace(/→/g, ','))}</div>
+                    <div class="ex-en">${esc(en)}</div>
+                  </div>`).join('')}
+              </div>`).join('')}
+          </div>
+        </section>
+
+        <section class="step">
+          <h3 class="step-title"><span class="step-n">3</span> Vocabulary: ${esc(unit.vocabTitle)} <span class="step-count" id="cnt-vocab"></span></h3>
+          <div class="controls-bar">
+            <button type="button" class="pill-btn" id="btn-reveal-all">Reveal all</button>
+            <a class="pill-btn" style="text-decoration:none" href="vocab-quiz.html?set=${unit.vocabSetId}">Quiz these ${unit.words.length} words →</a>
+          </div>
+          <div class="vocab-grid" id="vocab-grid">
+            ${unit.words.map(w => `
+              <div class="vocab-card">
+                <div class="vocab-es"><span>${esc(w.es)}</span> ${Pronounce.buttonsHtml(w.es)}</div>
+                <div class="vocab-en">${esc(w.en)}</div>
+                <div class="vocab-foot">
+                  <span class="level-badge ${unit.level.toLowerCase()}">${unit.level}</span>
+                  ${VecesChrome.saveCardButtonHtml(w.es, w.en, '', unit.vocabTitle)}
+                </div>
+              </div>`).join('')}
+          </div>
+        </section>
+
+        <section class="step">
+          <h3 class="step-title"><span class="step-n">4</span> Quiz <span class="step-count" id="cnt-quiz"></span></h3>
+          <div id="quiz-mount"></div>
+        </section>
+
+        <section class="step">
+          <h3 class="step-title"><span class="step-n">5</span> Translate sentences <span class="step-count" id="cnt-sentences"></span></h3>
+          <div class="card">
+            <p class="dim" style="margin-bottom:10px">${unit.sentences.length} sentences that use this unit's grammar and words. For example: <span lang="es"><strong>${esc(unit.sentences[0].es)}</strong></span></p>
+            <div class="link-row"><a class="btn-primary" href="sentences.html?unit=${unit.id}">Practise the sentences →</a></div>
+          </div>
+        </section>
+
+        ${linkBtns.length ? `
+        <section class="step">
+          <h3 class="step-title"><span class="step-n">6</span> Use it</h3>
+          <div class="link-row">${linkBtns.join('')}</div>
+        </section>` : ''}
+
+        <div class="lesson-nav">
+          ${prev ? `<a class="btn-secondary" style="text-decoration:none" href="lesson.html?u=${prev.id}">← ${prev.level} · ${esc(prev.title)}</a>` : '<span></span>'}
+          ${lastOfLevel
+            ? `<a class="btn-primary" style="text-decoration:none" href="lesson.html?check=${unit.level}">${unit.level} checkpoint →</a>`
+            : `<a class="btn-primary" style="text-decoration:none" href="lesson.html?u=${next.id}">Next: ${esc(next.title)} →</a>`}
+        </div>`;
+
+      function refreshProgress() {
+        const p = C.unitProgress(unit, VecesSRS.loadSRS());
+        document.getElementById('unit-pct-label').textContent = `${p.pct}% practised`;
+        document.getElementById('unit-pct-fill').style.width = `${p.pct}%`;
+        for (const k of ['vocab', 'quiz', 'sentences']) {
+          const el = document.getElementById(`cnt-${k}`);
+          el.textContent = `${p.parts[k].seen} / ${p.parts[k].total} practised`;
+          el.classList.toggle('done', p.parts[k].seen === p.parts[k].total);
+        }
+      }
+
+      const grid = document.getElementById('vocab-grid');
+      grid.querySelectorAll('.vocab-card').forEach(card => card.addEventListener('click', () => card.classList.toggle('revealed')));
+      const revBtn = document.getElementById('btn-reveal-all');
+      revBtn.addEventListener('click', () => {
+        const on = grid.classList.toggle('reveal-all');
+        revBtn.classList.toggle('active', on);
+        revBtn.textContent = on ? 'Hide all' : 'Reveal all';
+      });
+
+      VecesGrammarQuiz.mount(document.getElementById('quiz-mount'), {
+        prefix: `u:${unit.id}`,
+        items: unit.quiz,
+        onDone: refreshProgress,
+      });
+      refreshProgress();
+    });
+  </script>
+</body>
+</html>

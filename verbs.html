@@ -122,6 +122,11 @@
       });
 
       renderChapters();
+      const deepId = new URLSearchParams(location.search).get('chapter');
+      if (deepId) {
+        const btn = chaptersEl.querySelector(`.chapter-card[data-chapter="${CSS.escape(deepId)}"]`);
+        if (btn) btn.click();
+      }
     });
   </script>
 </body>

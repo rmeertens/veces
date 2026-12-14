@@ -18,6 +18,12 @@
 
   const NAV_GROUPS = [
     {
+      label: 'Course',
+      links: [
+        ['path.html', 'Learning Path A1 → B2'],
+      ],
+    },
+    {
       label: 'Conjugation',
       links: [
         ['verbs.html', 'Verbs'],

@@ -42,6 +42,9 @@
     { id: 'b2-6', level: 'B2', topic: 'Subjunctive', es: 'Te recomiendo que pruebes las croquetas de jamón.', en: 'I recommend that you try the ham croquetas.', note: 'recomendar que + subj.' },
   ];
 
+  const Curriculum = global.VecesCurriculum || (typeof require !== 'undefined' ? require('./curriculum-data.js') : null);
+  if (Curriculum) SENTENCES.push(...Curriculum.SENTENCES);
+
   global.VecesSentencesData = { SENTENCES };
 
   if (typeof module !== 'undefined' && module.exports) {

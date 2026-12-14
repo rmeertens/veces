@@ -93,3 +93,9 @@ for (const v of ALL_VERBS) {
 }
 
 console.log(`test_conjugator.js: PASS (${ALL_VERBS.length} verbs × ${TENSES.length} tenses verified)`);
+
+// Added with the learning path
+assert.deepStrictEqual(conjugate('sugerir', 'subjunctive'), ['sugiera', 'sugieras', 'sugiera', 'sugiramos', 'sugiráis', 'sugieran']);
+assert.deepStrictEqual(conjugate('sugerir', 'preterite'), ['sugerí', 'sugeriste', 'sugirió', 'sugerimos', 'sugeristeis', 'sugirieron']);
+assert.deepStrictEqual(conjugate('proponer', 'conditional'), ['propondría', 'propondrías', 'propondría', 'propondríamos', 'propondríais', 'propondrían']);
+assert.deepStrictEqual(conjugate('creer', 'preterite'), ['creí', 'creíste', 'creyó', 'creímos', 'creísteis', 'creyeron']);

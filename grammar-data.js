@@ -290,6 +290,16 @@
     },
   ];
 
+  const Curriculum = global.VecesCurriculum || (typeof require !== 'undefined' ? require('./curriculum-data.js') : null);
+  if (Curriculum) {
+    const have = new Set(CHEATSHEET.map((c) => c.pattern.toLowerCase()));
+    for (const g of Curriculum.GRAMMAR_POINTS) {
+      if (!have.has(g.pattern.toLowerCase())) CHEATSHEET.push(g);
+    }
+    const LV = { A1: 0, A2: 1, B1: 2, B2: 3 };
+    CHEATSHEET.sort((a, b) => LV[a.level] - LV[b.level]);
+  }
+
   global.VecesGrammarData = {
     SER_ESTAR,
     POR_PARA,

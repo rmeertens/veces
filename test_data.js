@@ -36,6 +36,45 @@ for (const st of Stories.STORIES) {
   }
 }
 
+
+// Validate the learning path
+const Curriculum = require('./curriculum-data.js');
+const Verbs = require('./verbs-data.js');
+assert.deepStrictEqual(Curriculum.LEVELS.map(l => l.id), ['A1', 'A2', 'B1', 'B2']);
+for (const lv of Curriculum.LEVELS) {
+  assert.ok(Curriculum.unitsForLevel(lv.id).length >= 6, `${lv.id} needs at least 6 units`);
+}
+const seenIds = new Set();
+for (const u of Curriculum.UNITS) {
+  assert.ok(!seenIds.has(u.id), `duplicate unit ${u.id}`);
+  seenIds.add(u.id);
+  assert.ok(u.goals.length >= 3, `${u.id}: goals`);
+  assert.ok(u.grammar.length >= 3, `${u.id}: grammar points`);
+  for (const g of u.grammar) assert.ok(g.pattern && g.rule && g.examples.length >= 2, `${u.id}: grammar "${g.pattern}"`);
+  assert.strictEqual(u.words.length, 16, `${u.id}: 16 words`);
+  for (const w of u.words) assert.ok(w.es && w.en, `${u.id}: bad word`);
+  assert.strictEqual(u.quiz.length, 8, `${u.id}: 8 quiz items`);
+  for (const q of u.quiz) {
+    assert.strictEqual(q.q.split('___').length, 2, `${q.id}: exactly one blank`);
+    assert.ok(q.choices.includes(q.ans), `${q.id}: answer not in choices`);
+    assert.strictEqual(new Set(q.choices).size, q.choices.length, `${q.id}: duplicate choices`);
+    assert.ok(q.why.length > 5, `${q.id}: explanation`);
+  }
+  assert.strictEqual(u.sentences.length, 8, `${u.id}: 8 sentences`);
+  if (u.links.verbs) assert.ok(Verbs.VERB_CHAPTERS.some(c => c.id === u.links.verbs), `${u.id}: unknown verb chapter`);
+  if (u.links.story) assert.ok(Stories.STORIES.some(s => s.id === u.links.story), `${u.id}: unknown story`);
+  if (u.links.drill) assert.ok(fs.existsSync(path.join(__dirname, u.links.drill[0])), `${u.id}: unknown drill page`);
+  assert.ok(Vocab.VOCAB_SETS.some(s => s.id === u.vocabSetId), `${u.id}: vocab set not merged`);
+}
+assert.strictEqual(new Set(Sentences.SENTENCES.map(s => s.id)).size, Sentences.SENTENCES.length, 'duplicate sentence ids');
+assert.strictEqual(new Set(Stories.STORIES.map(s => s.id)).size, Stories.STORIES.length, 'duplicate story ids');
+// Every story word gloss must point at a word that actually occurs in the story
+for (const st of Stories.STORIES) {
+  const text = st.lines.map(l => l.es).join(' ').toLowerCase();
+  const words = new Set(text.match(/[a-záéíóúüñ]+/g));
+  for (const k of Object.keys(st.gloss)) assert.ok(words.has(k), `Story ${st.id}: gloss "${k}" not in text`);
+}
+
 // Validate phrases & vocab
 assert.ok(Phrases.PHRASE_TOPICS.length >= 8);
 assert.ok(Vocab.VOCAB_SETS.length >= 8);
@@ -48,7 +87,7 @@ for (const file of htmlFiles) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]);
   for (const ref of refs) {
-    if (/^(https?:|mailto:|#|\.\/)/.test(ref)) continue;
+    if (/^(https?:|mailto:|#|\.\/|\$\{)/.test(ref)) continue;
     const clean = ref.split('?')[0].split('#')[0];
     if (!clean) continue;
     assert.ok(fs.existsSync(path.join(root, clean)), `${file}: missing referenced file "${clean}"`);

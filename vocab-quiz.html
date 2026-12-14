@@ -36,6 +36,11 @@
   <script src="answer-diff.js"></script>
   <script src="pronounce.js"></script>
   <script src="common.js"></script>
+  <script src="curriculum-a1.js"></script>
+  <script src="curriculum-a2.js"></script>
+  <script src="curriculum-b1.js"></script>
+  <script src="curriculum-b2.js"></script>
+  <script src="curriculum-data.js"></script>
   <script src="vocabulary-data.js"></script>
   <script src="tapas-sprites.js"></script>
   <script src="tapas-belt.js"></script>
@@ -49,6 +54,7 @@
       const params = new URLSearchParams(location.search);
       const initial = VecesVocabData.VOCAB_SETS.find(s => s.id === params.get('set'));
       let currentId = initial ? initial.id : VecesVocabData.VOCAB_SETS[0].id;
+      let level = (initial || VecesVocabData.VOCAB_SETS[0]).level;
       let queue = [];
       let idx = 0;
       let revealed = false;
@@ -68,11 +74,18 @@
 
       function startSet() {
         const set = VecesVocabData.VOCAB_SETS.find(s => s.id === currentId);
-        tabsEl.innerHTML = VecesVocabData.VOCAB_SETS.map(s => `
+        tabsEl.innerHTML = `<div class="controls-bar" style="width:100%;margin-bottom:0">${['A1', 'A2', 'B1', 'B2'].map(l => `
+          <button type="button" class="filter-btn ${l === level ? 'active' : ''}" data-lvl="${l}">${l}</button>`).join('')}</div>` +
+          VecesVocabData.VOCAB_SETS.filter(s => s.level === level).map(s => `
           <button type="button" class="filter-btn ${s.id === currentId ? 'active' : ''}" data-id="${s.id}">${esc(s.title)}</button>
         `).join('');
-        tabsEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        tabsEl.querySelectorAll('button[data-id]').forEach(b => b.addEventListener('click', () => {
           currentId = b.dataset.id;
+          startSet();
+        }));
+        tabsEl.querySelectorAll('button[data-lvl]').forEach(b => b.addEventListener('click', () => {
+          level = b.dataset.lvl;
+          currentId = VecesVocabData.VOCAB_SETS.find(s => s.level === level).id;
           startSet();
         }));
 

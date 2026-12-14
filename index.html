@@ -51,6 +51,18 @@
       </section>
 
       <section class="hub-group">
+        <h2 class="section-title">Start here</h2>
+        <div class="path-banner">
+          <div class="pb-text">
+            <div class="pb-title">Learning Path: A1 → B2</div>
+            <div class="pb-sub" id="pb-sub">26 ordered units — grammar notes, vocabulary, quizzes, sentences and a story for each step.</div>
+            <div class="pb-levels" id="pb-levels"></div>
+          </div>
+          <a class="btn-primary" id="pb-continue" href="path.html">Start the path →</a>
+        </div>
+      </section>
+
+      <section class="hub-group">
         <h2 class="section-title">Conjugation</h2>
         <div class="chapter-grid">
           <a class="chapter-card" href="verbs.html">
@@ -211,6 +223,11 @@
   <script src="common.js"></script>
   <script src="verbs-data.js"></script>
   <script src="grammar-data.js"></script>
+  <script src="curriculum-a1.js"></script>
+  <script src="curriculum-a2.js"></script>
+  <script src="curriculum-b1.js"></script>
+  <script src="curriculum-b2.js"></script>
+  <script src="curriculum-data.js"></script>
   <script src="sentences-data.js"></script>
   <script src="tapas-sprites.js"></script>
   <script src="tapas-belt.js"></script>
@@ -238,6 +255,25 @@
           el.textContent = `${due} due · ${learned}/${total} learned`;
         }
       };
+
+      if (window.VecesCurriculum) {
+        const C = VecesCurriculum;
+        const srs = VecesSRS.loadSRS();
+        const prog = new Map(C.UNITS.map(u => [u.id, C.unitProgress(u, srs)]));
+        const started = C.UNITS.some(u => prog.get(u.id).pct > 0);
+        const nextUnit = C.UNITS.find(u => prog.get(u.id).pct < 80);
+        document.getElementById('pb-levels').innerHTML = C.LEVELS.map((lv) => {
+          const us = C.unitsForLevel(lv.id);
+          const done = us.filter(u => prog.get(u.id).pct >= 80).length;
+          return `<a class="level-badge ${lv.id.toLowerCase()}" style="text-decoration:none" href="path.html#${lv.id}">${lv.id} · ${done}/${us.length} units</a>`;
+        }).join('');
+        if (started && nextUnit) {
+          const btn = document.getElementById('pb-continue');
+          btn.href = `lesson.html?u=${nextUnit.id}`;
+          btn.textContent = `Continue: ${nextUnit.level} unit ${nextUnit.n} →`;
+          document.getElementById('pb-sub').textContent = `Up next: ${nextUnit.title}`;
+        }
+      }
 
       if (window.VecesVerbsData) {
         const verbIds = [];

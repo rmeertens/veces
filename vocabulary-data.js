@@ -175,6 +175,12 @@
     },
   ];
 
+  const Curriculum = global.VecesCurriculum || (typeof require !== 'undefined' ? require('./curriculum-data.js') : null);
+  // Learning-path unit sets come first within each level, then the topic sets.
+  if (Curriculum) VOCAB_SETS.push(...Curriculum.VOCAB_SETS);
+  const LV = { A1: 0, A2: 1, B1: 2, B2: 3 };
+  VOCAB_SETS.sort((a, b) => (LV[a.level] - LV[b.level]) || ((a.unit ? 0 : 1) - (b.unit ? 0 : 1)));
+
   global.VecesVocabData = { VOCAB_SETS };
 
   if (typeof module !== 'undefined' && module.exports) {

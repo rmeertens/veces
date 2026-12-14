@@ -140,9 +140,101 @@
         { inf: 'pedir', en: 'to ask for / to order', group: 'e→i', ex: 'Te recomiendo que pidas paella.', exEn: 'I recommend that you order paella.' },
       ],
     },
+    {
+      id: 'a2-preterite-regular',
+      title: 'A2 · Regular Preterite',
+      sub: 'cenar, tomar, pagar, sacar, cruzar, conocer, recibir, decidir',
+      level: 'A2',
+      defaultTenses: ['preterite'],
+      verbs: [
+        { inf: 'cenar', en: 'to have dinner', group: '-ar', ex: 'Anoche cenamos en casa.', exEn: 'Last night we had dinner at home.' },
+        { inf: 'tomar', en: 'to take / to have (a drink)', group: '-ar', ex: 'Tomé un café con Ana.', exEn: 'I had a coffee with Ana.' },
+        { inf: 'pagar', en: 'to pay', group: '-gar', ex: 'Pagué con tarjeta.', exEn: 'I paid by card.' },
+        { inf: 'sacar', en: 'to take out', group: '-car', ex: 'Saqué dinero del cajero.', exEn: 'I took money out of the cash machine.' },
+        { inf: 'cruzar', en: 'to cross', group: '-zar', ex: 'Crucé la calle corriendo.', exEn: 'I ran across the street.' },
+        { inf: 'conocer', en: 'to know / to meet', group: '-cer', ex: 'Conocí a Luis en 2019.', exEn: 'I met Luis in 2019.' },
+        { inf: 'recibir', en: 'to receive', group: '-ir', ex: 'Recibimos tu mensaje ayer.', exEn: 'We got your message yesterday.' },
+        { inf: 'decidir', en: 'to decide', group: '-ir', ex: 'Decidieron quedarse.', exEn: 'They decided to stay.' },
+      ],
+    },
+    {
+      id: 'a2-preterite-irregular',
+      title: 'A2 · Irregular Preterite',
+      sub: 'fui, estuve, tuve, hice, pude, puse, vine, dije, di, vi',
+      level: 'A2',
+      defaultTenses: ['preterite'],
+      verbs: [
+        { inf: 'ir', en: 'to go', group: 'irregular', ex: 'Fuimos a Cádiz en tren.', exEn: 'We went to Cádiz by train.' },
+        { inf: 'ser', en: 'to be', group: 'irregular', ex: 'Fue un día perfecto.', exEn: 'It was a perfect day.' },
+        { inf: 'estar', en: 'to be (state / location)', group: 'irregular', ex: 'Estuve enfermo dos días.', exEn: 'I was ill for two days.' },
+        { inf: 'tener', en: 'to have', group: 'irregular', ex: 'Tuvimos mucha suerte.', exEn: 'We were very lucky.' },
+        { inf: 'hacer', en: 'to do / to make', group: 'irregular', ex: '¿Qué hiciste ayer?', exEn: 'What did you do yesterday?' },
+        { inf: 'poder', en: 'to be able to', group: 'irregular', ex: 'No pude dormir.', exEn: 'I could not sleep.' },
+        { inf: 'poner', en: 'to put', group: 'irregular', ex: 'Puse las llaves en la mesa.', exEn: 'I put the keys on the table.' },
+        { inf: 'venir', en: 'to come', group: 'irregular', ex: 'Vinieron en coche.', exEn: 'They came by car.' },
+        { inf: 'decir', en: 'to say / to tell', group: 'irregular', ex: 'Me dijo la verdad.', exEn: 'He told me the truth.' },
+        { inf: 'dar', en: 'to give', group: 'irregular', ex: 'Le di un regalo.', exEn: 'I gave her a gift.' },
+        { inf: 'ver', en: 'to see', group: 'irregular', ex: 'Vimos una película.', exEn: 'We watched a film.' },
+        { inf: 'traer', en: 'to bring', group: 'irregular', ex: 'Trajeron vino.', exEn: 'They brought wine.' },
+      ],
+    },
+    {
+      id: 'a2-imperfect',
+      title: 'A2 · Imperfect (used to…)',
+      sub: 'era, iba, veía + regular -aba / -ía',
+      level: 'A2',
+      defaultTenses: ['imperfect'],
+      verbs: [
+        { inf: 'ser', en: 'to be', group: 'irregular', ex: 'Éramos muy felices.', exEn: 'We were very happy.' },
+        { inf: 'ir', en: 'to go', group: 'irregular', ex: 'Iba al colegio a pie.', exEn: 'I used to walk to school.' },
+        { inf: 'ver', en: 'to see', group: 'irregular', ex: 'Veíamos dibujos animados.', exEn: 'We used to watch cartoons.' },
+        { inf: 'tener', en: 'to have', group: 'irregular', ex: 'Tenía un perro.', exEn: 'I had a dog.' },
+        { inf: 'jugar', en: 'to play', group: 'u→ue', ex: 'Jugábamos en la calle.', exEn: 'We used to play in the street.' },
+        { inf: 'vivir', en: 'to live', group: '-ir', ex: 'Vivían en un pueblo.', exEn: 'They lived in a village.' },
+        { inf: 'estar', en: 'to be (state / location)', group: 'irregular', ex: 'Estaba muy cansada.', exEn: 'I was very tired.' },
+        { inf: 'hacer', en: 'to do / to make', group: 'irregular', ex: 'Hacía mucho frío.', exEn: 'It was very cold.' },
+      ],
+    },
+    {
+      id: 'b1-everyday',
+      title: 'B1 · Useful Stem & Spelling Changers',
+      sub: 'encontrar, perder, recordar, entender, elegir, construir, ofrecer, conseguir',
+      level: 'B1',
+      defaultTenses: ['present', 'preterite'],
+      verbs: [
+        { inf: 'encontrar', en: 'to find', group: 'o→ue', ex: 'No encuentro las gafas.', exEn: 'I cannot find my glasses.' },
+        { inf: 'perder', en: 'to lose / to miss', group: 'e→ie', ex: 'Perdimos el tren.', exEn: 'We missed the train.' },
+        { inf: 'recordar', en: 'to remember', group: 'o→ue', ex: '¿Recuerdas su nombre?', exEn: 'Do you remember his name?' },
+        { inf: 'entender', en: 'to understand', group: 'e→ie', ex: 'No entiendo la pregunta.', exEn: 'I do not understand the question.' },
+        { inf: 'elegir', en: 'to choose', group: 'e→i, -gir', ex: 'Elijo el menú del día.', exEn: 'I choose the set menu.' },
+        { inf: 'construir', en: 'to build', group: '-uir', ex: 'Construyen un hotel nuevo.', exEn: 'They are building a new hotel.' },
+        { inf: 'ofrecer', en: 'to offer', group: '-cer', ex: 'Te ofrezco mi ayuda.', exEn: 'I offer you my help.' },
+        { inf: 'conseguir', en: 'to get / to manage', group: 'e→i, -guir', ex: 'Consiguió el trabajo.', exEn: 'She got the job.' },
+      ],
+    },
+    {
+      id: 'b2-opinion',
+      title: 'B2 · Opinion, Emotion & Influence',
+      sub: 'creer, dudar, esperar, sentir, recomendar, sugerir, proponer, mantener',
+      level: 'B2',
+      defaultTenses: ['subjunctive', 'conditional'],
+      verbs: [
+        { inf: 'creer', en: 'to believe / to think', group: '-er', ex: 'No creo que venga.', exEn: 'I do not think he will come.' },
+        { inf: 'dudar', en: 'to doubt', group: '-ar', ex: 'Dudo que lo sepa.', exEn: 'I doubt she knows.' },
+        { inf: 'esperar', en: 'to hope / to wait', group: '-ar', ex: 'Espero que estés bien.', exEn: 'I hope you are well.' },
+        { inf: 'sentir', en: 'to feel / to be sorry', group: 'e→ie / e→i', ex: 'Siento que no puedas venir.', exEn: 'I am sorry you cannot come.' },
+        { inf: 'recomendar', en: 'to recommend', group: 'e→ie', ex: 'Te recomiendo que lo pruebes.', exEn: 'I recommend you try it.' },
+        { inf: 'sugerir', en: 'to suggest', group: 'e→ie / e→i', ex: 'Sugiero que esperemos.', exEn: 'I suggest we wait.' },
+        { inf: 'proponer', en: 'to propose', group: 'irregular (poner)', ex: 'Propongo que salgamos ya.', exEn: 'I propose we leave now.' },
+        { inf: 'mantener', en: 'to maintain / to keep', group: 'irregular (tener)', ex: 'Mantengo lo que dije.', exEn: 'I stand by what I said.' },
+      ],
+    },
   ];
 
   // Deduplicated flat list of all verbs for Custom Builder & Verb Chart lookup
+  const LEVEL_ORDER = { A1: 0, A2: 1, B1: 2, B2: 3 };
+  VERB_CHAPTERS.sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
+
   const ALL_VERBS_MAP = new Map();
   for (const ch of VERB_CHAPTERS) {
     for (const v of ch.verbs) {

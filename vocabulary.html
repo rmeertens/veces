@@ -17,6 +17,7 @@
         <h2>Spanish Vocabulary</h2>
         <p>Hover or tap any card to reveal the English meaning, listen aloud, or save to your Flashcards deck.</p>
       </div>
+      <div class="controls-bar" id="vocab-levels"></div>
       <div class="controls-bar" id="vocab-tabs"></div>
       <div class="controls-bar">
         <button type="button" class="pill-btn" id="btn-reveal-all">Reveal all</button>
@@ -34,6 +35,11 @@
   <script src="spanish-utils.js"></script>
   <script src="pronounce.js"></script>
   <script src="common.js"></script>
+  <script src="curriculum-a1.js"></script>
+  <script src="curriculum-a2.js"></script>
+  <script src="curriculum-b1.js"></script>
+  <script src="curriculum-b2.js"></script>
+  <script src="curriculum-data.js"></script>
   <script src="vocabulary-data.js"></script>
   <script src="tapas-sprites.js"></script>
   <script src="tapas-belt.js"></script>
@@ -44,13 +50,24 @@
       const revBtn = document.getElementById('btn-reveal-all');
       const quizLink = document.getElementById('link-quiz');
       const esc = SpanishUtils.escapeHtml;
-      let currentId = VecesVocabData.VOCAB_SETS[0].id;
+      const levelsEl = document.getElementById('vocab-levels');
+      const SETS = VecesVocabData.VOCAB_SETS;
+      const wanted = SETS.find(s => s.id === new URLSearchParams(location.search).get('set'));
+      let currentId = (wanted || SETS[0]).id;
+      let level = (wanted || SETS[0]).level;
       let revealAll = false;
 
       function render() {
-        tabsEl.innerHTML = VecesVocabData.VOCAB_SETS.map(s => `
+        levelsEl.innerHTML = ['A1', 'A2', 'B1', 'B2'].map(l => `
+          <button type="button" class="filter-btn ${l === level ? 'active' : ''}" data-lvl="${l}">${l} (${SETS.filter(s => s.level === l).length} sets)</button>`).join('');
+        levelsEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          level = b.dataset.lvl;
+          currentId = SETS.find(s => s.level === level).id;
+          render();
+        }));
+        tabsEl.innerHTML = SETS.filter(s => s.level === level).map(s => `
           <button type="button" class="filter-btn ${s.id === currentId ? 'active' : ''}" data-id="${s.id}">
-            ${esc(s.title)} (${s.level})
+            ${esc(s.title)}
           </button>`).join('');
         tabsEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
           currentId = b.dataset.id;
