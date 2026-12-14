@@ -16,7 +16,7 @@
       vocabTitle: 'Life Events & Work',
       words: 'nacer=to be born;crecer=to grow up;mudarse=to move house;casarse=to get married;jubilarse=to retire;la carrera=degree / career;el puesto=position / job;el sueldo=salary;la entrevista=interview;la empresa=company;el jefe=boss;despedir=to fire;contratar=to hire;el paro=unemployment;la experiencia=experience;lograr=to achieve',
       quiz: [
-        ['Este año ___ mucho.', 'This year I have travelled a lot.', 'he viajado|viajé|viajaba', 'he viajado', 'este año still includes now → present perfect.'],
+        ['Este año ___ mucho.', 'This year I have travelled a lot.', 'he viajado|viajaba|viajaría', 'he viajado', 'este año still includes now → present perfect (Latin America also uses viajé).'],
         ['En 2018 ___ a Madrid.', 'In 2018 I moved to Madrid.', 'me he mudado|me mudé|me mudaba', 'me mudé', 'Closed date → preterite.'],
         ['Cuando llamaste, ya ___.', 'When you called, I had already left.', 'he salido|había salido|salgo', 'había salido', 'Earlier than another past action → pluperfect.'],
         ['___ tres años trabajando aquí.', 'I have been working here for three years.', 'Llevo|Hace|Tengo', 'Llevo', 'llevar + time + gerund.'],

@@ -22,6 +22,7 @@
     let answered = false;
     let correctCount = 0;
     let totalCount = 0;
+    const scored = new Set();
 
     function startRound() {
       const srs = SRS.loadSRS();
@@ -41,6 +42,7 @@
       answered = false;
       correctCount = 0;
       totalCount = 0;
+      scored.clear();
       render();
     }
 
@@ -91,8 +93,12 @@
       answered = true;
       const item = queue[idx];
       const ok = choice === item.ans;
-      totalCount += 1;
-      if (ok) correctCount += 1;
+      // Score first attempts only; repeats of missed items are practice.
+      if (!scored.has(item.id)) {
+        scored.add(item.id);
+        totalCount += 1;
+        if (ok) correctCount += 1;
+      }
 
       // Auto-grade in SRS: Good (3) if right, Again (1) if wrong
       SRS.grade(item.id, ok ? 3 : 1);

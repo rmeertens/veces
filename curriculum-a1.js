@@ -128,7 +128,7 @@
         ['A mi padre ___ gusta cocinar.', 'My father likes cooking.', 'le|lo|se', 'le', 'a + person → le gusta.'],
         ['Yo ___ un café solo, por favor.', 'I want an espresso, please.', 'quero|quiero|queremos', 'quiero', 'querer e→ie: quiero.'],
         ['Nosotros ___ pagar con tarjeta.', 'We want to pay by card.', 'quieremos|queremos|quieren', 'queremos', 'No stem change in the nosotros form.'],
-        ['¿___ repetir, por favor?', 'Can you repeat, please?', 'Podes|Puedes|Puede', 'Puedes', 'poder o→ue: puedes.'],
+        ['¿___ repetir, por favor?', 'Can you repeat, please?', 'Podemos|Puedes|Puedo', 'Puedes', 'poder o→ue, tú form: puedes. (Formal usted: puede.)'],
         ['Ella siempre ___ pescado.', 'She always orders fish.', 'pede|pide|piede', 'pide', 'pedir e→i: pide.'],
         ['Hay ___ gente en la terraza.', 'There are a lot of people on the terrace.', 'mucho|mucha|muchos', 'mucha', 'gente is feminine singular.'],
       ],

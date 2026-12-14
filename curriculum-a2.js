@@ -49,7 +49,7 @@
           [['Vi a Carlos en el aeropuerto.', 'I saw Carlos at the airport.'], ['Nos dieron una habitación con vistas.', 'They gave us a room with a view.']]],
       ],
       vocabTitle: 'Travel & Holidays',
-      words: 'el viaje=trip;las vacaciones=holidays;el pasaporte=passport;la reserva=booking;la habitación=room;el alojamiento=accommodation;la playa=beach;la montaña=mountain;el paisaje=landscape;el recuerdo=souvenir / memory;hacer la maleta=to pack;alquilar=to rent;perder=to lose / to miss;aterrizar=to land;el extranjero=abroad;la frontera=border',
+      words: 'el viaje=trip;las vacaciones=holidays;el pasaporte=passport;la reserva=booking;la habitación=room;el alojamiento=accommodation;la playa=beach;la montaña=mountain;el paisaje=landscape;el recuerdo=souvenir / memory;hacer la maleta=to pack;alquilar=to rent;perder=to lose / to miss;aterrizar=to land;en el extranjero=abroad;la frontera=border',
       quiz: [
         ['El verano pasado ___ a Portugal.', 'Last summer I went to Portugal.', 'fui|fue|iba', 'fui', 'ir, yo → fui.'],
         ['El hotel ___ muy caro.', 'The hotel was very expensive.', 'fui|fue|fueron', 'fue', 'ser, él → fue.'],
@@ -264,7 +264,7 @@
       words: 'ya=already;todavía=still / yet;alguna vez=ever;el plan=plan;la invitación=invitation;la cita=date / appointment;el cumpleaños=birthday;la boda=wedding;quedar=to arrange to meet;apetecer=to feel like;¿te apetece…?=do you feel like…?;lo siento=I am sorry;vale=OK;claro=of course;quizás=maybe;pronto=soon',
       quiz: [
         ['Hoy ___ desayunado muy temprano.', 'Today I had breakfast very early.', 'he|ha|has', 'he', 'yo → he.'],
-        ['¿___ visto la nueva película?', 'Have you seen the new film?', 'Has|Ha|Haces', 'Has', 'tú → has.'],
+        ['¿___ visto la nueva película?', 'Have you seen the new film?', 'Has|He|Haces', 'Has', 'tú → has. (Formal usted: ha.)'],
         ['Nunca hemos ___ en Argentina.', 'We have never been to Argentina.', 'estando|estado|estar', 'estado', 'Participle of estar: estado.'],
         ['Todavía no he ___ los deberes.', 'I have not done my homework yet.', 'hacido|hecho|hice', 'hecho', 'Irregular participle: hecho.'],
         ['¿Quién ha ___ la ventana?', 'Who opened the window?', 'abrido|abierto|abrió', 'abierto', 'Irregular participle: abierto.'],
