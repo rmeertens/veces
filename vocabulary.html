@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spanish Vocabulary Lists by Topic (A1–B2) – Veces</title>
+  <meta name="description" content="Browse CEFR A1–B2 Spanish vocabulary by topic, hover or tap to reveal English meanings, listen to pronunciation, and save words to Flashcards.">
+  <link rel="canonical" href="https://veces.meertens.dev/vocabulary.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+    <main class="screen active">
+      <div class="page-intro">
+        <h2>Spanish Vocabulary</h2>
+        <p>Hover or tap any card to reveal the English meaning, listen aloud, or save to your Flashcards deck.</p>
+      </div>
+      <div class="controls-bar" id="vocab-tabs"></div>
+      <div class="controls-bar">
+        <button type="button" class="pill-btn" id="btn-reveal-all">Reveal all</button>
+        <a class="pill-btn" id="link-quiz" href="vocab-quiz.html" style="text-decoration:none">Quiz this set →</a>
+      </div>
+      <div class="vocab-grid" id="vocab-grid"></div>
+    </main>
+  </div>
+  <section id="seo-content" class="page-about">
+    <h1>Spanish Vocabulary Explorer (A1–B2)</h1>
+    <p>Curated Spanish vocabulary sets covering food and tapas, travel, family, home, time expressions, nature, discourse connectors, and false friends.</p>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="vocabulary-data.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tabsEl = document.getElementById('vocab-tabs');
+      const gridEl = document.getElementById('vocab-grid');
+      const revBtn = document.getElementById('btn-reveal-all');
+      const quizLink = document.getElementById('link-quiz');
+      const esc = SpanishUtils.escapeHtml;
+      let currentId = VecesVocabData.VOCAB_SETS[0].id;
+      let revealAll = false;
+
+      function render() {
+        tabsEl.innerHTML = VecesVocabData.VOCAB_SETS.map(s => `
+          <button type="button" class="filter-btn ${s.id === currentId ? 'active' : ''}" data-id="${s.id}">
+            ${esc(s.title)} (${s.level})
+          </button>`).join('');
+        tabsEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          currentId = b.dataset.id;
+          render();
+        }));
+
+        const set = VecesVocabData.VOCAB_SETS.find(s => s.id === currentId);
+        quizLink.href = `vocab-quiz.html?set=${encodeURIComponent(set.id)}`;
+        gridEl.classList.toggle('reveal-all', revealAll);
+        gridEl.innerHTML = set.words.map(w => `
+          <div class="vocab-card">
+            <div class="vocab-es">
+              <span>${esc(w.es)}</span>
+              ${Pronounce.buttonsHtml(w.es)}
+            </div>
+            <div class="vocab-en">${esc(w.en)}</div>
+            <div class="vocab-foot">
+              <span class="level-badge ${set.level.toLowerCase()}">${set.level}</span>
+              ${VecesChrome.saveCardButtonHtml(w.es, w.en, '', set.title)}
+            </div>
+          </div>`).join('');
+
+        gridEl.querySelectorAll('.vocab-card').forEach(card => {
+          card.addEventListener('click', () => card.classList.toggle('revealed'));
+        });
+      }
+
+      revBtn.addEventListener('click', () => {
+        revealAll = !revealAll;
+        revBtn.classList.toggle('active', revealAll);
+        revBtn.textContent = revealAll ? 'Hide all' : 'Reveal all';
+        gridEl.classList.toggle('reveal-all', revealAll);
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preterite vs Imperfect – Spanish Past Tense Quiz – Veces</title>
+  <meta name="description" content="Practise Spanish pretérito indefinido vs imperfecto with clear explanations and spaced repetition.">
+  <link rel="canonical" href="https://veces.meertens.dev/preterite-vs-imperfect.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+    <main class="screen active">
+      <div class="page-intro">
+        <h2>Preterite vs Imperfect</h2>
+        <p>Think of a movie: <strong>imperfecto</strong> paints the scenery and habits; <strong>indefinido</strong> moves the plot forward.</p>
+      </div>
+      <div class="rule-grid">
+        <div class="rule-card">
+          <h3>Pretérito indefinido</h3>
+          <ul>
+            <li><strong>Completed actions</strong> (<em>ayer comí paella</em>)</li>
+            <li><strong>Plot sequences</strong> (<em>me levanté, me duché y salí</em>)</li>
+            <li><strong>Sudden interruptions</strong> (<em>de repente empezó a llover</em>)</li>
+            <li>Clues: <em>ayer, anoche, el verano pasado, de repente</em></li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h3>Imperfecto</h3>
+          <ul>
+            <li><strong>Habits ("used to")</strong> (<em>jugaba todos los días</em>)</li>
+            <li><strong>Background &amp; weather</strong> (<em>hacía sol, llovía</em>)</li>
+            <li><strong>Time &amp; age</strong> (<em>eran las ocho, tenía 70 años</em>)</li>
+            <li>Clues: <em>siempre, todos los días, mientras, cuando era niño</em></li>
+          </ul>
+        </div>
+      </div>
+      <div id="quiz-mount"></div>
+    </main>
+  </div>
+  <section id="seo-content" class="page-about">
+    <h1>Spanish Preterite vs Imperfect Practice</h1>
+    <p>Drill Spanish past tenses in context to master when to choose pretérito indefinido versus imperfecto.</p>
+  </section>
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="grammar-data.js"></script>
+  <script src="grammar-quiz.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      VecesGrammarQuiz.mount(document.getElementById('quiz-mount'), {
+        prefix: 'g:past',
+        items: VecesGrammarData.PRETERITE_IMPERFECT,
+      });
+    });
+  </script>
+</body>
+</html>

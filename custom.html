@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build Your Own Spanish Conjugation Drill – Veces</title>
+  <meta name="description" content="Mix and match any Spanish verbs, tenses, and pronouns into a custom spaced-repetition conjugation session.">
+  <link rel="canonical" href="https://veces.meertens.dev/custom.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+
+    <main id="screen-builder" class="screen active">
+      <div class="page-intro">
+        <h2>Build Your Own Drill</h2>
+        <p>Pick any combination of tenses, pronouns, and verbs to target your weak spots.</p>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:18px">
+        <div>
+          <div class="section-title">1. Tenses</div>
+          <div class="controls-bar" id="tense-picks"></div>
+        </div>
+        <div>
+          <div class="section-title">2. Pronouns</div>
+          <div class="controls-bar" id="pronoun-picks"></div>
+        </div>
+        <div>
+          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>3. Verbs (<span id="verb-count">0</span> selected)</span>
+            <span>
+              <button type="button" class="pill-btn" id="btn-all-verbs">All</button>
+              <button type="button" class="pill-btn" id="btn-clear-verbs">Clear</button>
+            </span>
+          </div>
+          <div class="controls-bar" id="verb-picks"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end">
+          <button type="button" class="btn-primary" id="btn-start-custom">Start Custom Drill →</button>
+        </div>
+      </div>
+    </main>
+
+    <main id="screen-study" class="screen hidden"></main>
+  </div>
+
+  <section id="seo-content" class="page-about">
+    <h1>Custom Spanish Verb Conjugation Session</h1>
+    <p>Create a custom Spanish conjugation drill by selecting specific verbs, tenses (present, preterite, imperfect, future, conditional, subjunctive, imperative), and grammatical persons.</p>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="answer-diff.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="conjugator.js"></script>
+  <script src="verbs-data.js"></script>
+  <script src="verbs.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const selectedTenses = new Set(['present', 'preterite']);
+      const selectedPersons = new Set([0, 1, 2, 3, 5]);
+      const selectedVerbs = new Set(VecesVerbsData.ALL_VERBS.slice(0, 10).map(v => v.inf));
+
+      const tenseEl = document.getElementById('tense-picks');
+      const pronEl = document.getElementById('pronoun-picks');
+      const verbEl = document.getElementById('verb-picks');
+      const countEl = document.getElementById('verb-count');
+      const builderEl = document.getElementById('screen-builder');
+      const studyEl = document.getElementById('screen-study');
+      let session = null;
+
+      function renderBuilder() {
+        tenseEl.innerHTML = SpanishConjugator.TENSES.map(t => `
+          <button type="button" class="pill-btn ${selectedTenses.has(t.id) ? 'active' : ''}" data-t="${t.id}">
+            ${t.name} (${t.level})
+          </button>`).join('');
+        tenseEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          if (selectedTenses.has(b.dataset.t)) selectedTenses.delete(b.dataset.t);
+          else selectedTenses.add(b.dataset.t);
+          renderBuilder();
+        }));
+
+        pronEl.innerHTML = SpanishConjugator.PRONOUNS.map((p, i) => `
+          <button type="button" class="pill-btn ${selectedPersons.has(i) ? 'active' : ''}" data-p="${i}">
+            ${p.short || p.label}
+          </button>`).join('');
+        pronEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset.p);
+          if (selectedPersons.has(i)) selectedPersons.delete(i);
+          else selectedPersons.add(i);
+          renderBuilder();
+        }));
+
+        verbEl.innerHTML = VecesVerbsData.ALL_VERBS.map(v => `
+          <button type="button" class="pill-btn ${selectedVerbs.has(v.inf) ? 'active' : ''}" data-v="${v.inf}" title="${v.en}">
+            ${v.inf}
+          </button>`).join('');
+        verbEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          if (selectedVerbs.has(b.dataset.v)) selectedVerbs.delete(b.dataset.v);
+          else selectedVerbs.add(b.dataset.v);
+          renderBuilder();
+        }));
+        countEl.textContent = selectedVerbs.size;
+      }
+
+      document.getElementById('btn-all-verbs').addEventListener('click', () => {
+        VecesVerbsData.ALL_VERBS.forEach(v => selectedVerbs.add(v.inf));
+        renderBuilder();
+      });
+      document.getElementById('btn-clear-verbs').addEventListener('click', () => {
+        selectedVerbs.clear();
+        renderBuilder();
+      });
+
+      document.getElementById('btn-start-custom').addEventListener('click', () => {
+        const cards = [];
+        for (const v of VecesVerbsData.ALL_VERBS) {
+          if (!selectedVerbs.has(v.inf)) continue;
+          for (const t of selectedTenses) {
+            const persons = t === 'imperative' ? [1] : Array.from(selectedPersons);
+            for (const p of persons) {
+              cards.push({ id: `v:custom:${v.inf}:${t}:${p}`, verb: v, tense: t, person: p });
+            }
+          }
+        }
+        if (!cards.length) {
+          alert('Select at least one tense, one pronoun, and one verb.');
+          return;
+        }
+        builderEl.classList.add('hidden');
+        studyEl.classList.remove('hidden');
+        if (session) session.destroy();
+        session = VecesVerbDrill.createSession(studyEl, {
+          title: 'Custom Session',
+          cards,
+          limit: 25,
+          onExit: () => {
+            if (session) { session.destroy(); session = null; }
+            studyEl.classList.add('hidden');
+            builderEl.classList.remove('hidden');
+          },
+        });
+      });
+
+      renderBuilder();
+    });
+  </script>
+</body>
+</html>

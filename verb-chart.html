@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spanish Verb Conjugation Chart &amp; Lookup – Veces</title>
+  <meta name="description" content="Spanish verb conjugation chart at a glance: regular -ar, -er, -ir endings, stem-change boot pattern, and an interactive lookup for 50 key verbs.">
+  <link rel="canonical" href="https://veces.meertens.dev/verb-chart.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+
+    <main class="screen active">
+      <div class="page-intro">
+        <h2>Spanish Verb Conjugation Chart</h2>
+        <p>Inspect any verb across all 7 tenses, or scan the regular endings below.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:22px">
+        <div class="section-title">Interactive Verb Lookup</div>
+        <div class="controls-bar">
+          <select id="verb-select" class="select-input" style="max-width:300px"></select>
+          <span id="verb-meta" class="dim" style="font-size:0.9rem"></span>
+        </div>
+        <div class="table-wrap" style="margin-bottom:0">
+          <table class="veces-table" id="lookup-table"></table>
+        </div>
+      </div>
+
+      <h3 class="section-title">Regular Endings (-ar · -er · -ir)</h3>
+      <div class="table-wrap">
+        <table class="veces-table">
+          <thead>
+            <tr>
+              <th>Person</th>
+              <th>Present -ar / -er / -ir</th>
+              <th>Preterite -ar / -er,-ir</th>
+              <th>Imperfect -ar / -er,-ir</th>
+              <th>Future (inf +)</th>
+              <th>Conditional (inf +)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>yo</td><td><span class="ending">-o</span> / <span class="ending">-o</span> / <span class="ending">-o</span></td><td><span class="ending">-é</span> / <span class="ending">-í</span></td><td><span class="ending">-aba</span> / <span class="ending">-ía</span></td><td><span class="ending">-é</span></td><td><span class="ending">-ía</span></td></tr>
+            <tr><td>tú</td><td><span class="ending">-as</span> / <span class="ending">-es</span> / <span class="ending">-es</span></td><td><span class="ending">-aste</span> / <span class="ending">-iste</span></td><td><span class="ending">-abas</span> / <span class="ending">-ías</span></td><td><span class="ending">-ás</span></td><td><span class="ending">-ías</span></td></tr>
+            <tr><td>él / ella</td><td><span class="ending">-a</span> / <span class="ending">-e</span> / <span class="ending">-e</span></td><td><span class="ending">-ó</span> / <span class="ending">-ió</span></td><td><span class="ending">-aba</span> / <span class="ending">-ía</span></td><td><span class="ending">-á</span></td><td><span class="ending">-ía</span></td></tr>
+            <tr><td>nosotros</td><td><span class="ending">-amos</span> / <span class="ending">-emos</span> / <span class="ending">-imos</span></td><td><span class="ending">-amos</span> / <span class="ending">-imos</span></td><td><span class="ending">-ábamos</span> / <span class="ending">-íamos</span></td><td><span class="ending">-emos</span></td><td><span class="ending">-íamos</span></td></tr>
+            <tr><td>vosotros</td><td><span class="ending">-áis</span> / <span class="ending">-éis</span> / <span class="ending">-ís</span></td><td><span class="ending">-asteis</span> / <span class="ending">-isteis</span></td><td><span class="ending">-abais</span> / <span class="ending">-íais</span></td><td><span class="ending">-éis</span></td><td><span class="ending">-íais</span></td></tr>
+            <tr><td>ellos / ellas</td><td><span class="ending">-an</span> / <span class="ending">-en</span> / <span class="ending">-en</span></td><td><span class="ending">-aron</span> / <span class="ending">-ieron</span></td><td><span class="ending">-aban</span> / <span class="ending">-ían</span></td><td><span class="ending">-án</span></td><td><span class="ending">-ían</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rule-grid">
+        <div class="rule-card">
+          <h3>The Stem-Change "Boot"</h3>
+          <ul>
+            <li>In the present tense, <strong>yo, tú, él/ella, ellos/ellas</strong> change stem (e→ie, o→ue, e→i, u→ue).</li>
+            <li><strong>nosotros</strong> and <strong>vosotros</strong> stay outside the boot: <em>quiero / queremos</em>, <em>duermo / dormimos</em>.</li>
+            <li><strong>-ir stem-changers</strong> also shift in 3rd-person preterite (<em>durmió, pidió</em>) and <em>nosotros</em> subjunctive (<em>durmamos, pidamos</em>).</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h3>Present Subjunctive Shortcut</h3>
+          <ul>
+            <li>Start from the <strong>yo present</strong> form: <em>tengo → teng-</em>, <em>hago → hag-</em>, <em>conozco → conozc-</em>.</li>
+            <li>Swap the endings: <strong>-ar</strong> takes <em>-e, -es, -e, -emos, -éis, -en</em>; <strong>-er/-ir</strong> takes <em>-a, -as, -a, -amos, -áis, -an</em>.</li>
+            <li>Only 6 truly irregular stems (DISHES): <em>dé, vaya, sea, haya, esté, sepa</em>.</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <section id="seo-content" class="page-about">
+    <h1>Spanish Verb Conjugation Chart</h1>
+    <p>Quick reference chart for regular Spanish -ar, -er, and -ir endings across present, preterite, imperfect, future, conditional, and subjunctive, with an interactive table for 50 common Spanish verbs.</p>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="conjugator.js"></script>
+  <script src="verbs-data.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const select = document.getElementById('verb-select');
+      const meta = document.getElementById('verb-meta');
+      const table = document.getElementById('lookup-table');
+
+      VecesVerbsData.ALL_VERBS.forEach((v) => {
+        const opt = document.createElement('option');
+        opt.value = v.inf;
+        opt.textContent = `${v.inf} — ${v.en}`;
+        select.appendChild(opt);
+      });
+
+      function renderVerb(inf) {
+        const v = VecesVerbsData.ALL_VERBS.find(x => x.inf === inf) || VecesVerbsData.ALL_VERBS[0];
+        meta.innerHTML = `<span class="level-badge ${v.level.toLowerCase()}">${v.level}</span> ${v.group} · <em>${v.ex}</em> ${Pronounce.buttonsHtml(v.ex)}`;
+        const tenses = SpanishConjugator.TENSES.slice(0, 6);
+        const rows = SpanishConjugator.PRONOUNS.map((p, pi) => {
+          const cells = tenses.map((t) => {
+            const form = SpanishConjugator.conjugatePerson(v.inf, t.id, pi);
+            return `<td>${form}</td>`;
+          }).join('');
+          return `<tr><th>${p.short || p.label}</th>${cells}</tr>`;
+        }).join('');
+        table.innerHTML = `
+          <thead>
+            <tr><th>Person</th>${tenses.map(t => `<th>${t.en}</th>`).join('')}</tr>
+          </thead>
+          <tbody>${rows}</tbody>`;
+      }
+
+      select.addEventListener('change', () => renderVerb(select.value));
+      renderVerb('ser');
+    });
+  </script>
+</body>
+</html>

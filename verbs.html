@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spanish Verb Conjugation Practice (A1–B2) – Veces</title>
+  <meta name="description" content="Free Spanish verb conjugation drills with spaced repetition. Practise presente, pretérito, imperfecto, futuro, condicional, subjuntivo and imperativo.">
+  <link rel="canonical" href="https://veces.meertens.dev/verbs.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+
+    <main id="screen-chapters" class="screen active">
+      <div class="page-intro">
+        <h2>Spanish Verb Conjugation</h2>
+        <p>Pick a chapter and tenses to drill with spaced repetition. Toggle typing or flashcard mode any time.</p>
+      </div>
+
+      <div class="controls-bar">
+        <label class="toggle-label">
+          <input type="checkbox" id="chk-vosotros"> Include <em>vosotros</em> (Spain)
+        </label>
+        <a class="pill-btn" href="custom.html" style="text-decoration:none">Build custom session →</a>
+        <a class="pill-btn" href="verb-chart.html" style="text-decoration:none">Verb chart</a>
+      </div>
+
+      <div class="chapter-grid" id="verb-chapters"></div>
+    </main>
+
+    <main id="screen-study" class="screen hidden"></main>
+  </div>
+
+  <section id="seo-content" class="page-about">
+    <h1>Spanish Verb Conjugation Drills</h1>
+    <p>Practise 50 essential Spanish verbs from CEFR A1 to B2 across seven tenses and moods, including regular -ar/-er/-ir patterns, stem-changing verbs (e→ie, o→ue, e→i, u→ue), spelling-change verbs (-car/-gar/-zar), reflexive verbs, and high-frequency irregulars.</p>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="answer-diff.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="conjugator.js"></script>
+  <script src="verbs-data.js"></script>
+  <script src="verbs.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const chaptersEl = document.getElementById('verb-chapters');
+      const screenChapters = document.getElementById('screen-chapters');
+      const screenStudy = document.getElementById('screen-study');
+      const vosChk = document.getElementById('chk-vosotros');
+      const settings = VecesSRS.loadSettings();
+      vosChk.checked = !!settings.includeVosotros;
+
+      let activeSession = null;
+
+      function activePersons(tense) {
+        if (tense === 'imperative') return [1];
+        return vosChk.checked ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 5];
+      }
+
+      function chapterCards(ch) {
+        const cards = [];
+        for (const v of ch.verbs) {
+          for (const t of ch.defaultTenses) {
+            for (const p of activePersons(t)) {
+              cards.push({ id: `v:${ch.id}:${v.inf}:${t}:${p}`, verb: v, tense: t, person: p });
+            }
+          }
+        }
+        return cards;
+      }
+
+      function renderChapters() {
+        chaptersEl.innerHTML = VecesVerbsData.VERB_CHAPTERS.map((ch) => {
+          const cards = chapterCards(ch);
+          const { due, learned, total } = VecesSRS.countDue(cards.map(c => c.id));
+          const dueText = learned === 0
+            ? `${total} cards`
+            : (due === 0 ? `All ${total} caught up` : `${due} due · ${learned}/${total} learned`);
+          return `
+            <button type="button" class="chapter-card" data-chapter="${ch.id}">
+              <div class="chapter-card-top">
+                <span class="chapter-card-title">${ch.title}</span>
+                <span class="level-badge ${ch.level.toLowerCase()}">${ch.level}</span>
+              </div>
+              <div class="chapter-card-sub">${ch.sub}</div>
+              <div class="chapter-card-due ${learned > 0 && due === 0 ? 'done' : ''}">${dueText}</div>
+            </button>`;
+        }).join('');
+
+        chaptersEl.querySelectorAll('.chapter-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const ch = VecesVerbsData.VERB_CHAPTERS.find(c => c.id === btn.dataset.chapter);
+            if (!ch) return;
+            screenChapters.classList.add('hidden');
+            screenStudy.classList.remove('hidden');
+            if (activeSession) activeSession.destroy();
+            activeSession = VecesVerbDrill.createSession(screenStudy, {
+              title: ch.title,
+              cards: chapterCards(ch),
+              limit: 20,
+              onExit: () => {
+                if (activeSession) { activeSession.destroy(); activeSession = null; }
+                screenStudy.classList.add('hidden');
+                screenChapters.classList.remove('hidden');
+                renderChapters();
+              },
+            });
+          });
+        });
+      }
+
+      vosChk.addEventListener('change', () => {
+        VecesSRS.saveSettings({ includeVosotros: vosChk.checked });
+        renderChapters();
+      });
+
+      renderChapters();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spanish Vocabulary Quiz (SRS) – Veces</title>
+  <meta name="description" content="Typed Spanish vocabulary quiz with spaced repetition, accent bar, character diff, and spoken audio across 8 CEFR A1–B2 topic sets.">
+  <link rel="canonical" href="https://veces.meertens.dev/vocab-quiz.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+    <main class="screen active">
+      <div class="page-intro">
+        <h2>Spanish Vocab Quiz</h2>
+        <p>Pick a topic set and type the answers. Spaced repetition brings back the words you miss.</p>
+      </div>
+      <div class="controls-bar" id="vq-tabs"></div>
+      <div class="controls-bar">
+        <label class="toggle-label">
+          <input type="checkbox" id="vq-dir"> Spanish → English
+        </label>
+      </div>
+      <div id="vq-mount"></div>
+    </main>
+  </div>
+  <section id="seo-content" class="page-about">
+    <h1>Spanish Vocabulary Quiz</h1>
+    <p>Practise typing Spanish vocabulary from English prompts (or vice versa) with spaced repetition and instant accent feedback.</p>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="answer-diff.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="vocabulary-data.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tabsEl = document.getElementById('vq-tabs');
+      const mount = document.getElementById('vq-mount');
+      const dirChk = document.getElementById('vq-dir');
+      const esc = SpanishUtils.escapeHtml;
+
+      const params = new URLSearchParams(location.search);
+      const initial = VecesVocabData.VOCAB_SETS.find(s => s.id === params.get('set'));
+      let currentId = initial ? initial.id : VecesVocabData.VOCAB_SETS[0].id;
+      let queue = [];
+      let idx = 0;
+      let revealed = false;
+
+      function shuffle(a) {
+        const b = a.slice();
+        for (let i = b.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [b[i], b[j]] = [b[j], b[i]];
+        }
+        return b;
+      }
+
+      function stripArticle(es) {
+        return es.replace(/^(el|la|los|las)\s+/i, '');
+      }
+
+      function startSet() {
+        const set = VecesVocabData.VOCAB_SETS.find(s => s.id === currentId);
+        tabsEl.innerHTML = VecesVocabData.VOCAB_SETS.map(s => `
+          <button type="button" class="filter-btn ${s.id === currentId ? 'active' : ''}" data-id="${s.id}">${esc(s.title)}</button>
+        `).join('');
+        tabsEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          currentId = b.dataset.id;
+          startSet();
+        }));
+
+        const srs = VecesSRS.loadSRS();
+        const now = Date.now();
+        const items = set.words.map((w, i) => ({ ...w, id: `vq:${set.id}:${i}`, setTitle: set.title }));
+        const due = items.filter(it => srs[it.id] && VecesSRS.isDue(srs[it.id], now));
+        const fresh = items.filter(it => !srs[it.id]);
+        const later = items.filter(it => srs[it.id] && !VecesSRS.isDue(srs[it.id], now));
+        queue = [...shuffle(due), ...shuffle(fresh), ...shuffle(later)];
+        idx = 0;
+        revealed = false;
+        render();
+      }
+
+      function render() {
+        if (idx >= queue.length) {
+          mount.innerHTML = `
+            <div class="card empty-state">
+              <h2>Set complete!</h2>
+              <button type="button" class="btn-primary" id="btn-vq-again">Quiz again</button>
+            </div>`;
+          document.getElementById('btn-vq-again').addEventListener('click', startSet);
+          return;
+        }
+        const item = queue[idx];
+        const esToEn = dirChk.checked;
+        const prompt = esToEn ? item.es : item.en;
+        const expected = esToEn ? item.en : item.es;
+        const accepted = esToEn
+          ? item.en.split(/[/()]/).map(s => s.trim()).filter(Boolean).concat([item.en])
+          : [item.es, stripArticle(item.es)];
+        const pct = Math.round((idx / queue.length) * 100);
+        revealed = false;
+
+        mount.innerHTML = `
+          <div class="study-progress">
+            <span>${idx + 1} / ${queue.length}</span>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <span>${esc(item.setTitle)}</span>
+          </div>
+          <div class="drill-card">
+            <div class="prompt-main">${esc(prompt)} ${esToEn ? Pronounce.buttonsHtml(item.es) : ''}</div>
+            <form class="answer-form" id="vq-form" autocomplete="off">
+              <div class="answer-input-row">
+                <input type="text" id="vq-input" class="answer-input" lang="${esToEn ? 'en' : 'es'}" placeholder="${esToEn ? 'Type English meaning…' : 'Type Spanish word…'}" autofocus>
+                <button type="submit" class="btn-primary">Check</button>
+              </div>
+              <div id="vq-accents"></div>
+            </form>
+            <div id="vq-feedback" class="hidden"></div>
+          </div>`;
+
+        const inp = document.getElementById('vq-input');
+        if (!esToEn) SpanishUtils.attachAccentBar(inp, document.getElementById('vq-accents'));
+        inp.focus();
+
+        document.getElementById('vq-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (revealed) return;
+          revealed = true;
+          const res = SpanishUtils.checkAnswer(inp.value, accepted, { strictAccents: false });
+          inp.disabled = true;
+          inp.classList.add(res.ok ? 'correct' : 'wrong');
+
+          const fb = document.getElementById('vq-feedback');
+          fb.classList.remove('hidden');
+          const d = AnswerDiff.diff(inp.value, res.matched || expected);
+          const status = res.exact
+            ? '<div><strong>¡Exacto!</strong></div>'
+            : (res.ok
+              ? `<div><strong>Watch the accent:</strong> ${AnswerDiff.toHtml(d.typed, 'diff-wrong')}</div>`
+              : `<div><strong>Not quite:</strong> ${AnswerDiff.toHtml(d.typed, 'diff-wrong')} → ${AnswerDiff.toHtml(d.expected, 'diff-miss')}</div>`);
+
+          fb.innerHTML = `
+            <div class="feedback-box ${res.exact ? 'ok' : (res.ok ? 'warn' : 'bad')}">
+              ${status}
+              <div class="feedback-answer">
+                <span>${esc(expected)}</span>
+                ${!esToEn ? Pronounce.buttonsHtml(item.es) : ''}
+                ${VecesChrome.saveCardButtonHtml(item.es, item.en, '', item.setTitle)}
+              </div>
+            </div>
+            <div class="grade-row">
+              <button type="button" class="grade-btn g-again" data-g="1">Again <span class="grade-key">1</span><span class="grade-int">${VecesSRS.nextIntervalLabel(item.id, 1)}</span></button>
+              <button type="button" class="grade-btn g-hard" data-g="2">Hard <span class="grade-key">2</span><span class="grade-int">${VecesSRS.nextIntervalLabel(item.id, 2)}</span></button>
+              <button type="button" class="grade-btn g-good" data-g="3">Good <span class="grade-key">3</span><span class="grade-int">${VecesSRS.nextIntervalLabel(item.id, 3)}</span></button>
+              <button type="button" class="grade-btn g-easy" data-g="4">Easy <span class="grade-key">4</span><span class="grade-int">${VecesSRS.nextIntervalLabel(item.id, 4)}</span></button>
+            </div>`;
+          fb.querySelectorAll('.grade-btn').forEach(b => b.addEventListener('click', () => {
+            const g = Number(b.dataset.g);
+            VecesSRS.grade(item.id, g);
+            VecesChrome.flashSaved();
+            if (g === 1) queue.push(item);
+            idx += 1;
+            render();
+          }));
+        });
+      }
+
+      dirChk.addEventListener('change', render);
+      startSet();
+    });
+  </script>
+</body>
+</html>

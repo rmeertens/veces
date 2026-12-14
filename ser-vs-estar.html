@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ser vs Estar – Rule of Thumb &amp; Spanish Quiz – Veces</title>
+  <meta name="description" content="Learn when to use ser vs estar in Spanish (DOCTOR vs PLACE) and practise with an interactive spaced-repetition quiz.">
+  <link rel="canonical" href="https://veces.meertens.dev/ser-vs-estar.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+    <main class="screen active">
+      <div class="page-intro">
+        <h2>Ser vs Estar</h2>
+        <p>The two Spanish verbs for "to be" — rule of thumb, then drill until it feels automatic.</p>
+      </div>
+      <div class="rule-grid">
+        <div class="rule-card">
+          <h3>SER — Essence (DOCTOR)</h3>
+          <ul>
+            <li><strong>D</strong>escription &amp; material (<em>es de madera</em>)</li>
+            <li><strong>O</strong>ccupation (<em>soy médico</em>)</li>
+            <li><strong>C</strong>haracteristic (<em>es alto, es listo</em>)</li>
+            <li><strong>T</strong>ime &amp; dates (<em>son las tres</em>)</li>
+            <li><strong>O</strong>rigin (<em>somos de México</em>)</li>
+            <li><strong>R</strong>elationship &amp; <strong>events</strong> (<em>la fiesta es aquí</em>)</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h3>ESTAR — State &amp; Place (PLACE)</h3>
+          <ul>
+            <li><strong>P</strong>osition (<em>está encima de la mesa</em>)</li>
+            <li><strong>L</strong>ocation of people/things (<em>está en Madrid</em>)</li>
+            <li><strong>A</strong>ction in progress (<em>está lloviendo</em>)</li>
+            <li><strong>C</strong>ondition &amp; taste (<em>está frío, está rico</em>)</li>
+            <li><strong>E</strong>motion (<em>estoy cansado, estás listo</em>)</li>
+          </ul>
+        </div>
+      </div>
+      <div id="quiz-mount"></div>
+    </main>
+  </div>
+  <section id="seo-content" class="page-about">
+    <h1>Ser vs Estar Practice</h1>
+    <p>Interactive Spanish quiz contrasting ser and estar across identity, location, events, emotions, and adjectives that change meaning.</p>
+  </section>
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="grammar-data.js"></script>
+  <script src="grammar-quiz.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      VecesGrammarQuiz.mount(document.getElementById('quiz-mount'), {
+        prefix: 'g:ser',
+        items: VecesGrammarData.SER_ESTAR,
+      });
+    });
+  </script>
+</body>
+</html>

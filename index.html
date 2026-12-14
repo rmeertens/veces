@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veces – Free Spanish Practice for CEFR A1 to B2</title>
+  <meta name="description" content="Free Spanish practice for CEFR A1 to B2: verb conjugation drills, ser vs estar, por vs para, preterite vs imperfect, sentences, graded stories, phrases and vocabulary. No login required.">
+  <meta property="og:title" content="Veces – Free Spanish Practice for CEFR A1 to B2">
+  <meta property="og:description" content="Free, no-login Spanish drills with spaced repetition. Grab whatever comes past — verbs, grammar, stories, vocabulary.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://veces.meertens.dev/">
+  <meta property="og:site_name" content="Veces">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Veces – Free Spanish Practice for CEFR A1 to B2">
+  <meta name="twitter:description" content="Free Spanish practice for CEFR A1 to B2 with spaced repetition. No login required.">
+  <link rel="canonical" href="https://veces.meertens.dev/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Veces",
+    "url": "https://veces.meertens.dev/",
+    "description": "Free Spanish practice for CEFR A1 to B2: verb conjugation drills, grammar quizzes, sentences, graded stories, phrases, vocabulary and flashcards.",
+    "inLanguage": "en"
+  }
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f7f1e6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171419" media="(prefers-color-scheme: dark)">
+</head>
+<body data-mode="hub">
+  <div id="app">
+    <div id="header-mount"></div>
+
+    <main id="screen-chapters" class="screen active">
+      <section class="hero">
+        <div class="hero-glyphs" aria-hidden="true">
+          <span>ñ</span><span>á</span><span>¿</span><span>¡</span><span>é</span><span>ü</span>
+        </div>
+        <div class="hero-copy">
+          <p class="hero-kicker">Tapas · Spanish practice</p>
+          <h2 class="hero-title">Spanish, served<br>one tapa at a time.</h2>
+          <p class="hero-sub">Free, no-login drills with spaced repetition. Grab whatever comes past — verbs, ser vs estar, stories, vocabulary.</p>
+          <div class="hero-stats" id="hero-stats"></div>
+        </div>
+        <div class="tapas-belt-wrap">
+          <canvas id="tapas-belt" aria-hidden="true" title="Click a tapa to grab it"></canvas>
+        </div>
+      </section>
+
+      <section class="hub-group">
+        <h2 class="section-title">Conjugation</h2>
+        <div class="chapter-grid">
+          <a class="chapter-card" href="verbs.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Verbs</div>
+              <span class="level-badge a1">A1–B2</span>
+            </div>
+            <div class="chapter-card-sub">Conjugation drills · 7 tenses, stem-changers &amp; irregulars</div>
+            <div class="chapter-card-due" id="hub-due-verbs"></div>
+          </a>
+          <a class="chapter-card" href="custom.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Build Your Own</div>
+              <span class="level-badge">Custom</span>
+            </div>
+            <div class="chapter-card-sub">Mix any verbs, tenses &amp; pronouns into one session</div>
+          </a>
+          <a class="chapter-card" href="verb-chart.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Verb Chart</div>
+              <span class="level-badge a1">Reference</span>
+            </div>
+            <div class="chapter-card-sub">Regular endings, stem-change boot &amp; interactive lookup</div>
+          </a>
+        </div>
+      </section>
+
+      <section class="hub-group">
+        <h2 class="section-title">Grammar</h2>
+        <div class="chapter-grid">
+          <a class="chapter-card" href="ser-vs-estar.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Ser vs Estar</div>
+              <span class="level-badge a1">A1–A2</span>
+            </div>
+            <div class="chapter-card-sub">DOCTOR vs PLACE rule of thumb + SRS quiz</div>
+            <div class="chapter-card-due" id="hub-due-ser"></div>
+          </a>
+          <a class="chapter-card" href="por-vs-para.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Por vs Para</div>
+              <span class="level-badge a2">A2–B1</span>
+            </div>
+            <div class="chapter-card-sub">Cause, exchange &amp; duration vs goal &amp; destination</div>
+            <div class="chapter-card-due" id="hub-due-por"></div>
+          </a>
+          <a class="chapter-card" href="preterite-vs-imperfect.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Preterite vs Imperfect</div>
+              <span class="level-badge b1">A2–B1</span>
+            </div>
+            <div class="chapter-card-sub">Completed actions vs background &amp; habits in context</div>
+            <div class="chapter-card-due" id="hub-due-past"></div>
+          </a>
+          <a class="chapter-card" href="gender-quiz.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Gender &amp; Articles</div>
+              <span class="level-badge a1">A1–A2</span>
+            </div>
+            <div class="chapter-card-sub">el vs la, tricky exceptions (el problema, la mano) &amp; agreement</div>
+            <div class="chapter-card-due" id="hub-due-gender"></div>
+          </a>
+          <a class="chapter-card" href="sentences.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Sentences</div>
+              <span class="level-badge a2">A1–B2</span>
+            </div>
+            <div class="chapter-card-sub">Translate full Spanish sentences · tap any word to learn</div>
+            <div class="chapter-card-due" id="hub-due-sentences"></div>
+          </a>
+          <a class="chapter-card" href="grammar-cheatsheet.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Big Grammar Cheatsheet</div>
+              <span class="level-badge b1">A1–B2</span>
+            </div>
+            <div class="chapter-card-sub">Searchable one-line rules · tap any point for examples</div>
+          </a>
+        </div>
+      </section>
+
+      <section class="hub-group">
+        <h2 class="section-title">Reading &amp; Phrases</h2>
+        <div class="chapter-grid">
+          <a class="chapter-card" href="stories.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Graded Stories</div>
+              <span class="level-badge a1">A1–B2</span>
+            </div>
+            <div class="chapter-card-sub">Short Spanish stories · tap words, listen aloud &amp; take the quiz</div>
+          </a>
+          <a class="chapter-card" href="phrases.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Everyday Phrases</div>
+              <span class="level-badge a1">8 topics</span>
+            </div>
+            <div class="chapter-card-sub">Tapas bars, travel, small talk, slang &amp; Spain vs Latin America</div>
+          </a>
+        </div>
+      </section>
+
+      <section class="hub-group">
+        <h2 class="section-title">Words &amp; Tools</h2>
+        <div class="chapter-grid">
+          <a class="chapter-card" href="vocabulary.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Vocabulary</div>
+              <span class="level-badge a1">A1–B2</span>
+            </div>
+            <div class="chapter-card-sub">Topic sets · hover or tap to reveal, listen &amp; save</div>
+          </a>
+          <a class="chapter-card" href="vocab-quiz.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Vocab Quiz</div>
+              <span class="level-badge a2">SRS</span>
+            </div>
+            <div class="chapter-card-sub">Type the Spanish or English · accent bar &amp; character diff</div>
+          </a>
+          <a class="chapter-card" href="flashcards.html">
+            <div class="chapter-card-top">
+              <div class="chapter-card-title">Flashcards</div>
+              <span class="level-badge">Deck</span>
+            </div>
+            <div class="chapter-card-sub">Your saved words &amp; custom cards · spaced repetition + CSV export</div>
+            <div class="chapter-card-due" id="hub-due-flashcards"></div>
+          </a>
+        </div>
+      </section>
+
+      <section class="hub-group">
+        <h2 class="section-title">About</h2>
+        <div class="hub-about-card">
+          <p><strong>Veces</strong> (<em>a veces</em>, "now and then") is a free place to practise Spanish a little at a time — inspired by <a href="https://tokidoki.meertens.dev/" target="_blank" rel="noopener">Tokidoki</a>.</p>
+          <p>Everything runs in your browser with no account required. Spaced repetition schedules the conjugations, grammar points, and words you miss most often, and every Spanish input comes with an on-screen accent bar and spoken audio.</p>
+        </div>
+      </section>
+
+      <div class="reset-section">
+        <button id="btn-reset" class="btn-danger">Reset All Progress</button>
+      </div>
+    </main>
+  </div>
+
+  <section id="seo-content" class="page-about">
+    <h1>Spanish Practice — CEFR A1 to B2</h1>
+    <p>Veces is a free, no-login collection of Spanish practice exercises for CEFR A1 to B2, broken into small chunks by level and topic. Every drill uses spaced repetition (SRS) so you review what you need most.</p>
+    <details>
+      <summary>All exercises</summary>
+      <h3>Verb conjugation drills</h3>
+      <p>Practise regular -ar, -er and -ir verbs, stem-changing verbs (e→ie, o→ue, e→i, u→ue), reflexive verbs, and high-frequency irregulars across seven tenses: presente, pretérito indefinido, imperfecto, futuro simple, condicional, presente de subjuntivo, and imperativo.</p>
+      <h3>Grammar drills &amp; cheatsheet</h3>
+      <p>Focused multiple-choice and fill-in drills for ser vs estar, por vs para, preterite vs imperfect, noun gender (el vs la), and full sentence translation, alongside a searchable A1–B2 grammar cheatsheet.</p>
+      <h3>Reading, phrases &amp; vocabulary</h3>
+      <p>Graded A1–B2 Spanish stories with tap-to-translate words, spoken audio and comprehension quizzes, everyday phrasebooks, topic vocabulary lists, and a personal SRS flashcard deck.</p>
+    </details>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="common.js"></script>
+  <script src="verbs-data.js"></script>
+  <script src="grammar-data.js"></script>
+  <script src="sentences-data.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const stats = VecesSRS.loadStats();
+      const statsEl = document.getElementById('hero-stats');
+      if (statsEl && stats.totalReviews > 0) {
+        const acc = Math.round((stats.totalCorrect / Math.max(1, stats.totalReviews)) * 100);
+        statsEl.innerHTML = `
+          <span class="stat-chip">Today: <strong>${stats.todayReviews}</strong></span>
+          <span class="stat-chip">Streak: <strong>${stats.streak}d</strong></span>
+          <span class="stat-chip">Accuracy: <strong>${acc}%</strong></span>`;
+      }
+
+      const showDue = (id, ids) => {
+        const el = document.getElementById(id);
+        if (!el || !ids.length) return;
+        const { due, learned, total } = VecesSRS.countDue(ids);
+        if (learned === 0) return;
+        if (due === 0) {
+          el.textContent = `All ${total} caught up`;
+          el.classList.add('done');
+        } else {
+          el.textContent = `${due} due · ${learned}/${total} learned`;
+        }
+      };
+
+      if (window.VecesVerbsData) {
+        const verbIds = [];
+        for (const ch of VecesVerbsData.VERB_CHAPTERS) {
+          for (const v of ch.verbs) {
+            for (const t of ch.defaultTenses) {
+              for (const p of [0, 1, 2, 3, 5]) {
+                verbIds.push(`v:${ch.id}:${v.inf}:${t}:${p}`);
+              }
+            }
+          }
+        }
+        showDue('hub-due-verbs', verbIds);
+      }
+
+      if (window.VecesGrammarData) {
+        showDue('hub-due-ser', VecesGrammarData.SER_ESTAR.map((_, i) => `g:ser:${i}`));
+        showDue('hub-due-por', VecesGrammarData.POR_PARA.map((_, i) => `g:por:${i}`));
+        showDue('hub-due-past', VecesGrammarData.PRETERITE_IMPERFECT.map((_, i) => `g:past:${i}`));
+        showDue('hub-due-gender', VecesGrammarData.GENDER.map((_, i) => `g:gender:${i}`));
+      }
+
+      if (window.VecesSentencesData) {
+        showDue('hub-due-sentences', VecesSentencesData.SENTENCES.map(s => `s:${s.id}`));
+      }
+
+      const deck = VecesSRS.loadDeck();
+      const fcEl = document.getElementById('hub-due-flashcards');
+      if (fcEl && deck.length > 0) {
+        const { due } = VecesSRS.countDue(deck.map(c => c.id));
+        fcEl.textContent = due === 0 ? `${deck.length} saved · all caught up` : `${due} due of ${deck.length} saved`;
+        if (due === 0) fcEl.classList.add('done');
+      }
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        if (confirm('Reset all spaced-repetition progress and daily stats? Your saved flashcards will stay.')) {
+          VecesSRS.resetAll();
+          location.reload();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

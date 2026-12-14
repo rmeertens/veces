@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://veces.meertens.dev/sitemap.xml

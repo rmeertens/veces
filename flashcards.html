@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spanish Flashcards (SRS Deck) – Veces</title>
+  <meta name="description" content="Review your saved Spanish words and phrases with spaced repetition, add custom flashcards, or export your deck to CSV / Anki.">
+  <link rel="canonical" href="https://veces.meertens.dev/flashcards.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+
+    <main id="screen-deck" class="screen active">
+      <div class="page-intro">
+        <h2>Your Flashcards</h2>
+        <p>Words and phrases you save across Veces appear here for spaced-repetition review.</p>
+      </div>
+
+      <div class="controls-bar">
+        <button type="button" class="btn-primary" id="btn-study-deck">Study due cards</button>
+        <button type="button" class="btn-secondary" id="btn-export-csv">Export CSV / Anki</button>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-title">Add a custom card</div>
+        <form id="add-card-form" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:start">
+          <input type="text" id="new-es" class="text-input" lang="es" placeholder="Spanish (e.g. a veces)" required>
+          <input type="text" id="new-en" class="text-input" placeholder="English (e.g. sometimes)" required>
+          <button type="submit" class="btn-primary">Add</button>
+        </form>
+        <div id="new-accents" style="margin-top:8px"></div>
+      </div>
+
+      <div id="deck-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </main>
+
+    <main id="screen-review" class="screen hidden"></main>
+  </div>
+
+  <section id="seo-content" class="page-about">
+    <h1>Personal Spanish SRS Flashcards</h1>
+    <p>Build your own Spanish flashcard deck from stories, phrases, sentences, and vocabulary lists, study with SM-2 spaced repetition, and export to Anki anytime.</p>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const deckScreen = document.getElementById('screen-deck');
+      const reviewScreen = document.getElementById('screen-review');
+      const listEl = document.getElementById('deck-list');
+      const studyBtn = document.getElementById('btn-study-deck');
+      const newEs = document.getElementById('new-es');
+      const newEn = document.getElementById('new-en');
+      const esc = SpanishUtils.escapeHtml;
+
+      SpanishUtils.attachAccentBar(newEs, document.getElementById('new-accents'));
+
+      function renderDeck() {
+        const deck = VecesSRS.loadDeck();
+        const { due } = VecesSRS.countDue(deck.map(c => c.id));
+        studyBtn.textContent = deck.length ? `Study (${due} due / ${deck.length} total)` : 'Study due cards';
+        studyBtn.disabled = deck.length === 0;
+
+        if (!deck.length) {
+          listEl.innerHTML = `
+            <div class="card empty-state">
+              <p class="dim">No flashcards saved yet. Add one above, or click <strong>+ Flashcard</strong> on any story, phrase, sentence, or vocab word.</p>
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = deck.map(c => `
+          <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div>
+              <strong>${esc(c.es)}</strong> ${Pronounce.buttonsHtml(c.es)}
+              <div class="dim" style="font-size:0.9rem">${esc(c.en)}${c.note ? ` · ${esc(c.note)}` : ''}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              ${c.tag ? `<span class="level-badge">${esc(c.tag)}</span>` : ''}
+              <button type="button" class="btn-danger" data-del="${c.id}" style="padding:4px 9px;font-size:0.78rem">Delete</button>
+            </div>
+          </div>`).join('');
+
+        listEl.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+          VecesSRS.removeFromDeck(b.dataset.del);
+          renderDeck();
+        }));
+      }
+
+      document.getElementById('add-card-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (VecesSRS.addToDeck({ es: newEs.value, en: newEn.value, tag: 'Custom' })) {
+          VecesChrome.flashSaved('Card added');
+        }
+        newEs.value = '';
+        newEn.value = '';
+        newEs.focus();
+        renderDeck();
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const deck = VecesSRS.loadDeck();
+        if (!deck.length) { alert('No cards to export yet.'); return; }
+        const q = s => `"${String(s || '').replace(/"/g, '""')}"`;
+        const rows = [['Spanish', 'English', 'Note', 'Tag'].join(',')]
+          .concat(deck.map(c => [q(c.es), q(c.en), q(c.note), q(c.tag)].join(',')));
+        const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'veces-flashcards.csv';
+        a.click();
+      });
+
+      studyBtn.addEventListener('click', () => {
+        const deck = VecesSRS.loadDeck();
+        if (!deck.length) return;
+        const srs = VecesSRS.loadSRS();
+        const now = Date.now();
+        const due = deck.filter(c => !srs[c.id] || VecesSRS.isDue(srs[c.id], now));
+        const queue = due.length ? due.slice() : deck.slice();
+        let idx = 0;
+
+        deckScreen.classList.add('hidden');
+        reviewScreen.classList.remove('hidden');
+
+        function showCard() {
+          if (idx >= queue.length) {
+            reviewScreen.innerHTML = `
+              <div class="card empty-state">
+                <h2>Deck reviewed!</h2>
+                <button type="button" class="btn-primary" id="btn-fc-done">Back to deck</button>
+              </div>`;
+            document.getElementById('btn-fc-done').addEventListener('click', () => {
+              reviewScreen.classList.add('hidden');
+              deckScreen.classList.remove('hidden');
+              renderDeck();
+            });
+            return;
+          }
+          const c = queue[idx];
+          const pct = Math.round((idx / queue.length) * 100);
+          reviewScreen.innerHTML = `
+            <div class="controls-bar">
+              <button type="button" class="btn-secondary" id="btn-fc-exit">← Deck</button>
+            </div>
+            <div class="study-progress">
+              <span>${idx + 1} / ${queue.length}</span>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+            <div class="drill-card">
+              <div class="prompt-main">${esc(c.es)} ${Pronounce.buttonsHtml(c.es)}</div>
+              <div id="fc-rev-area" style="text-align:center">
+                <button type="button" class="btn-primary" id="btn-fc-show">Show meaning</button>
+              </div>
+              <div id="fc-back" class="hidden"></div>
+            </div>`;
+          document.getElementById('btn-fc-exit').addEventListener('click', () => {
+            reviewScreen.classList.add('hidden');
+            deckScreen.classList.remove('hidden');
+            renderDeck();
+          });
+          document.getElementById('btn-fc-show').addEventListener('click', () => {
+            document.getElementById('fc-rev-area').innerHTML = '';
+            const back = document.getElementById('fc-back');
+            back.classList.remove('hidden');
+            back.innerHTML = `
+              <div class="feedback-box">
+                <div class="feedback-answer">${esc(c.en)}</div>
+                ${c.note ? `<div class="dim">${esc(c.note)}</div>` : ''}
+              </div>
+              <div class="grade-row" style="margin-top:10px">
+                <button type="button" class="grade-btn g-again" data-g="1">Again<span class="grade-int">${VecesSRS.nextIntervalLabel(c.id, 1)}</span></button>
+                <button type="button" class="grade-btn g-hard" data-g="2">Hard<span class="grade-int">${VecesSRS.nextIntervalLabel(c.id, 2)}</span></button>
+                <button type="button" class="grade-btn g-good" data-g="3">Good<span class="grade-int">${VecesSRS.nextIntervalLabel(c.id, 3)}</span></button>
+                <button type="button" class="grade-btn g-easy" data-g="4">Easy<span class="grade-int">${VecesSRS.nextIntervalLabel(c.id, 4)}</span></button>
+              </div>`;
+            back.querySelectorAll('.grade-btn').forEach(b => b.addEventListener('click', () => {
+              const g = Number(b.dataset.g);
+              VecesSRS.grade(c.id, g);
+              VecesChrome.flashSaved();
+              if (g === 1) queue.push(c);
+              idx += 1;
+              showCard();
+            }));
+          });
+        }
+        showCard();
+      });
+
+      renderDeck();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graded Spanish Short Stories (A1–B2) – Veces</title>
+  <meta name="description" content="Read graded Spanish short stories from CEFR A1 to B2. Tap any word for its meaning, listen aloud line by line, and test yourself with a comprehension quiz.">
+  <link rel="canonical" href="https://veces.meertens.dev/stories.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+
+    <main id="screen-list" class="screen active">
+      <div class="page-intro">
+        <h2>Graded Spanish Stories</h2>
+        <p>Short stories from A1 to B2. Tap any highlighted word to see its meaning, save it to Flashcards, or listen aloud.</p>
+      </div>
+      <div class="chapter-grid" id="stories-grid"></div>
+    </main>
+
+    <main id="screen-reader" class="screen hidden"></main>
+  </div>
+
+  <section id="seo-content" class="page-about">
+    <h1>Graded Spanish Reading Practice (A1–B2)</h1>
+    <p>Six original graded Spanish short stories with tap-to-translate glosses, toggleable English translations, spoken audio playback, and comprehension quizzes.</p>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="stories-data.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const listEl = document.getElementById('screen-list');
+      const gridEl = document.getElementById('stories-grid');
+      const readerEl = document.getElementById('screen-reader');
+      const esc = SpanishUtils.escapeHtml;
+
+      function renderList() {
+        Pronounce.stop();
+        gridEl.innerHTML = VecesStoriesData.STORIES.map(st => `
+          <button type="button" class="chapter-card" data-id="${st.id}">
+            <div class="chapter-card-top">
+              <span class="chapter-card-title">${esc(st.title)}</span>
+              <span class="level-badge ${st.level.toLowerCase()}">${st.level}</span>
+            </div>
+            <div class="chapter-card-sub"><strong>${esc(st.enTitle)}</strong> — ${esc(st.summary)}</div>
+          </button>`).join('');
+
+        gridEl.querySelectorAll('.chapter-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const st = VecesStoriesData.STORIES.find(x => x.id === btn.dataset.id);
+            if (st) openStory(st);
+          });
+        });
+      }
+
+      function tokenizeLine(es, gloss) {
+        return es.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g, (word) => {
+          const key = word.toLowerCase();
+          if (gloss[key]) {
+            return `<span class="tap-word" data-word="${esc(word)}" data-gloss="${esc(gloss[key])}">${esc(word)}</span>`;
+          }
+          return esc(word);
+        });
+      }
+
+      function openStory(st) {
+        listEl.classList.add('hidden');
+        readerEl.classList.remove('hidden');
+        let showEn = false;
+
+        readerEl.innerHTML = `
+          <div class="controls-bar">
+            <button type="button" class="btn-secondary" id="btn-st-back">← Stories</button>
+            <button type="button" class="pill-btn" id="btn-st-en">Show English</button>
+            ${Pronounce.supported ? '<button type="button" class="pill-btn" id="btn-st-play">▶ Read aloud</button>' : ''}
+            ${Pronounce.supported ? '<button type="button" class="pill-btn" id="btn-st-slow">▶ Slow (0.6×)</button>' : ''}
+            ${Pronounce.supported ? '<button type="button" class="pill-btn hidden" id="btn-st-stop">■ Stop</button>' : ''}
+          </div>
+          <div class="card" style="margin-bottom:18px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+              <span class="level-badge ${st.level.toLowerCase()}">${st.level}</span>
+              <h2 style="font-family:var(--font-display)">${esc(st.title)}</h2>
+            </div>
+            <div id="st-lines">
+              ${st.lines.map((ln, i) => `
+                <div class="story-line" data-line="${i}">
+                  <div class="story-es">${tokenizeLine(ln.es, st.gloss)} ${Pronounce.buttonsHtml(ln.es)}</div>
+                  <div class="story-en hidden">${esc(ln.en)}</div>
+                </div>`).join('')}
+            </div>
+            <div id="gloss-panel" class="gloss-panel hidden"></div>
+          </div>
+          <div class="card">
+            <div class="section-title">Comprehension Quiz</div>
+            <div id="st-quiz" style="display:flex;flex-direction:column;gap:14px">
+              ${st.quiz.map((q, qi) => `
+                <div>
+                  <div style="font-weight:700;margin-bottom:6px">${qi + 1}. ${esc(q.q)}</div>
+                  <div class="mc-grid">
+                    ${q.choices.map((c, ci) => `
+                      <button type="button" class="mc-btn" data-q="${qi}" data-c="${ci}" style="font-size:0.92rem;padding:10px 12px">${esc(c)}</button>
+                    `).join('')}
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+
+        document.getElementById('btn-st-back').addEventListener('click', () => {
+          Pronounce.stop();
+          readerEl.classList.add('hidden');
+          listEl.classList.remove('hidden');
+        });
+
+        const enBtn = document.getElementById('btn-st-en');
+        enBtn.addEventListener('click', () => {
+          showEn = !showEn;
+          enBtn.classList.toggle('active', showEn);
+          enBtn.textContent = showEn ? 'Hide English' : 'Show English';
+          readerEl.querySelectorAll('.story-en').forEach(el => el.classList.toggle('hidden', !showEn));
+        });
+
+        const playBtn = document.getElementById('btn-st-play');
+        const slowBtn = document.getElementById('btn-st-slow');
+        const stopBtn = document.getElementById('btn-st-stop');
+        function startAudio(slow) {
+          if (stopBtn) stopBtn.classList.remove('hidden');
+          Pronounce.speakAll(st.lines.map(l => l.es), {
+            slow,
+            onStart: (i) => {
+              readerEl.querySelectorAll('.story-line').forEach((el, idx) => {
+                el.classList.toggle('speaking', idx === i);
+              });
+            },
+            onDone: () => {
+              readerEl.querySelectorAll('.story-line').forEach(el => el.classList.remove('speaking'));
+              if (stopBtn) stopBtn.classList.add('hidden');
+            },
+          });
+        }
+        if (playBtn) playBtn.addEventListener('click', () => startAudio(false));
+        if (slowBtn) slowBtn.addEventListener('click', () => startAudio(true));
+        if (stopBtn) stopBtn.addEventListener('click', () => { Pronounce.stop(); stopBtn.classList.add('hidden'); });
+
+        const glossPanel = document.getElementById('gloss-panel');
+        readerEl.querySelectorAll('.tap-word').forEach(sp => {
+          sp.addEventListener('click', () => {
+            readerEl.querySelectorAll('.tap-word.active').forEach(x => x.classList.remove('active'));
+            sp.classList.add('active');
+            const w = sp.dataset.word;
+            const g = sp.dataset.gloss;
+            glossPanel.classList.remove('hidden');
+            glossPanel.innerHTML = `
+              <div>
+                <strong style="font-size:1.1rem">${esc(w)}</strong> — ${esc(g)}
+                ${Pronounce.buttonsHtml(w)}
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                ${VecesChrome.saveCardButtonHtml(w, g, st.title, 'Story')}
+                <button type="button" class="icon-btn" id="btn-close-gloss" aria-label="Close" style="width:28px;height:28px;font-size:0.85rem">✕</button>
+              </div>`;
+            document.getElementById('btn-close-gloss').addEventListener('click', () => {
+              glossPanel.classList.add('hidden');
+              sp.classList.remove('active');
+            });
+          });
+        });
+
+        readerEl.querySelectorAll('#st-quiz .mc-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q);
+            const ci = Number(btn.dataset.c);
+            const ans = st.quiz[qi].ans;
+            readerEl.querySelectorAll(`#st-quiz .mc-btn[data-q="${qi}"]`).forEach(b => {
+              b.disabled = true;
+              if (Number(b.dataset.c) === ans) b.classList.add('correct');
+              else if (b === btn && ci !== ans) b.classList.add('wrong');
+            });
+          });
+        });
+      }
+
+      renderList();
+    });
+  </script>
+</body>
+</html>

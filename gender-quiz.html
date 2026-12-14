@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spanish Noun Gender Quiz (el vs la) – Veces</title>
+  <meta name="description" content="Practise Spanish noun gender (el vs la), including common patterns (-ción, -dad, -aje) and tricky exceptions (el problema, la mano, el agua).">
+  <link rel="canonical" href="https://veces.meertens.dev/gender-quiz.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+    <main class="screen active">
+      <div class="page-intro">
+        <h2>Gender &amp; Articles (el vs la)</h2>
+        <p>Drill the patterns and the famous exceptions until the right article sounds natural.</p>
+      </div>
+      <div class="rule-grid">
+        <div class="rule-card">
+          <h3>Usually Masculine (el)</h3>
+          <ul>
+            <li>Endings: <strong>-o</strong>, <strong>-aje</strong> (<em>el viaje</em>), <strong>-or</strong></li>
+            <li>Greek <strong>-ma / -ta</strong>: <em>el problema, el idioma, el clima, el planeta</em></li>
+            <li>Exceptions to remember: <em>el día, el mapa, el sofá</em></li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h3>Usually Feminine (la)</h3>
+          <ul>
+            <li>Endings: <strong>-a</strong>, <strong>-ción / -sión</strong>, <strong>-dad / -tad</strong>, <strong>-umbre</strong></li>
+            <li>Shortened words: <em>la foto, la moto, la radio</em></li>
+            <li>Stressed <em>a-</em> takes <strong>el</strong> in singular: <em>el agua fría</em> (but <em>las aguas</em>)</li>
+          </ul>
+        </div>
+      </div>
+      <div id="quiz-mount"></div>
+    </main>
+  </div>
+  <section id="seo-content" class="page-about">
+    <h1>Spanish Noun Gender Practice</h1>
+    <p>Free quiz for Spanish masculine and feminine articles (el vs la), focusing on high-frequency patterns and exceptions.</p>
+  </section>
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="grammar-data.js"></script>
+  <script src="grammar-quiz.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      VecesGrammarQuiz.mount(document.getElementById('quiz-mount'), {
+        prefix: 'g:gender',
+        items: VecesGrammarData.GENDER,
+      });
+    });
+  </script>
+</body>
+</html>

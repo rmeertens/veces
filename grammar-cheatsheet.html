@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Big Spanish Grammar Cheatsheet (A1–B2) – Veces</title>
+  <meta name="description" content="Searchable Spanish grammar cheatsheet from A1 to B2: one-line rules, examples with audio, and common exceptions.">
+  <link rel="canonical" href="https://veces.meertens.dev/grammar-cheatsheet.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+    <main class="screen active">
+      <div class="page-intro">
+        <h2>Big Spanish Grammar Cheatsheet</h2>
+        <p>A1 to B2, one line each. Search or filter by level, then tap any point for examples and exceptions.</p>
+      </div>
+      <div class="controls-bar">
+        <input type="search" id="cheat-search" class="text-input" placeholder="Search (e.g. subjunctive, gustar, por, se)…" style="max-width:320px;padding:8px 12px;font-size:0.95rem">
+        <button type="button" class="filter-btn active" data-lvl="ALL">All</button>
+        <button type="button" class="filter-btn" data-lvl="A1">A1</button>
+        <button type="button" class="filter-btn" data-lvl="A2">A2</button>
+        <button type="button" class="filter-btn" data-lvl="B1">B1</button>
+        <button type="button" class="filter-btn" data-lvl="B2">B2</button>
+        <button type="button" class="pill-btn" id="btn-open-all">Open all</button>
+      </div>
+      <div id="cheat-list"></div>
+    </main>
+  </div>
+  <section id="seo-content" class="page-about">
+    <h1>Spanish Grammar Cheatsheet — CEFR A1 to B2</h1>
+    <p>Concise Spanish grammar reference covering ser vs estar, gustar, reflexives, object pronouns, preterite vs imperfect, por vs para, impersonal se, and the subjunctive.</p>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="grammar-data.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const listEl = document.getElementById('cheat-list');
+      const searchEl = document.getElementById('cheat-search');
+      const openAllBtn = document.getElementById('btn-open-all');
+      const esc = SpanishUtils.escapeHtml;
+      let level = 'ALL';
+      let allOpen = false;
+
+      function render() {
+        const q = SpanishUtils.stripAccents(searchEl.value);
+        const items = VecesGrammarData.CHEATSHEET.filter((it) => {
+          if (level !== 'ALL' && it.level !== level) return false;
+          if (!q) return true;
+          const hay = SpanishUtils.stripAccents(`${it.pattern} ${it.summary} ${it.rule} ${it.note || ''}`);
+          return hay.includes(q);
+        });
+        if (!items.length) {
+          listEl.innerHTML = '<div class="card empty-state"><p class="dim">No grammar points match your search.</p></div>';
+          return;
+        }
+        listEl.innerHTML = items.map(it => `
+          <details class="cheat-item" ${allOpen ? 'open' : ''}>
+            <summary>
+              <span class="level-badge ${it.level.toLowerCase()}">${it.level}</span>
+              <span class="cheat-pattern">${esc(it.pattern)}</span>
+              <span class="cheat-summary">${esc(it.summary)}</span>
+            </summary>
+            <div class="cheat-body">
+              <p>${esc(it.rule)}</p>
+              ${it.examples.map(([es, en]) => `
+                <div class="cheat-example">
+                  <div><strong>${esc(es)}</strong> ${Pronounce.buttonsHtml(es)}</div>
+                  <div class="dim">${esc(en)}</div>
+                </div>`).join('')}
+              ${it.note ? `<p class="dim"><strong>Tip:</strong> ${esc(it.note)}</p>` : ''}
+            </div>
+          </details>`).join('');
+      }
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          level = btn.dataset.lvl;
+          render();
+        });
+      });
+      searchEl.addEventListener('input', render);
+      openAllBtn.addEventListener('click', () => {
+        allOpen = !allOpen;
+        openAllBtn.textContent = allOpen ? 'Close all' : 'Open all';
+        render();
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

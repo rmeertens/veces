@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Por vs Para – Spanish Guide &amp; Quiz – Veces</title>
+  <meta name="description" content="Master por vs para in Spanish with a concise rule of thumb and an interactive spaced-repetition quiz.">
+  <link rel="canonical" href="https://veces.meertens.dev/por-vs-para.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+    <main class="screen active">
+      <div class="page-intro">
+        <h2>Por vs Para</h2>
+        <p><strong>Por</strong> looks back at the cause, means, or path; <strong>para</strong> points forward to the goal, recipient, or deadline.</p>
+      </div>
+      <div class="rule-grid">
+        <div class="rule-card">
+          <h3>Use POR for…</h3>
+          <ul>
+            <li><strong>Cause / gratitude</strong>: <em>gracias por, por la lluvia</em></li>
+            <li><strong>Duration &amp; time of day</strong>: <em>por tres años, por la mañana</em></li>
+            <li><strong>Movement through / along</strong>: <em>por el parque</em></li>
+            <li><strong>Exchange &amp; price</strong>: <em>pagué 20€ por esto</em></li>
+            <li><strong>Means &amp; "on behalf of"</strong>: <em>por teléfono, trabajo por él</em></li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h3>Use PARA for…</h3>
+          <ul>
+            <li><strong>Goal ("in order to")</strong>: <em>estudio para aprender</em></li>
+            <li><strong>Recipient &amp; employer</strong>: <em>un regalo para ti</em></li>
+            <li><strong>Destination</strong>: <em>el tren sale para Sevilla</em></li>
+            <li><strong>Deadline</strong>: <em>para el viernes</em></li>
+            <li><strong>Opinion &amp; standard</strong>: <em>para mí, para ser principiante</em></li>
+          </ul>
+        </div>
+      </div>
+      <div id="quiz-mount"></div>
+    </main>
+  </div>
+  <section id="seo-content" class="page-about">
+    <h1>Por vs Para Spanish Practice</h1>
+    <p>Practise choosing between por and para in realistic Spanish sentences with instant explanations and spaced repetition.</p>
+  </section>
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="grammar-data.js"></script>
+  <script src="grammar-quiz.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      VecesGrammarQuiz.mount(document.getElementById('quiz-mount'), {
+        prefix: 'g:por',
+        items: VecesGrammarData.POR_PARA,
+      });
+    });
+  </script>
+</body>
+</html>

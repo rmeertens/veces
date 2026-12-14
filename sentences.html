@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spanish Sentence Translation Practice (A1–B2) – Veces</title>
+  <meta name="description" content="Practise translating full Spanish sentences from CEFR A1 to B2 with spaced repetition, typing mode, accent bar, and spoken audio.">
+  <link rel="canonical" href="https://veces.meertens.dev/sentences.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+    <main class="screen active">
+      <div class="page-intro">
+        <h2>Sentence Translation</h2>
+        <p>Translate full Spanish sentences in context. Filter by CEFR level or switch direction any time.</p>
+      </div>
+      <div class="controls-bar">
+        <button type="button" class="filter-btn active" data-lvl="ALL">All</button>
+        <button type="button" class="filter-btn" data-lvl="A1">A1</button>
+        <button type="button" class="filter-btn" data-lvl="A2">A2</button>
+        <button type="button" class="filter-btn" data-lvl="B1">B1</button>
+        <button type="button" class="filter-btn" data-lvl="B2">B2</button>
+        <label class="toggle-label">
+          <input type="checkbox" id="chk-dir"> Spanish → English
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="chk-type" checked> Type answers
+        </label>
+      </div>
+      <div id="sent-mount"></div>
+    </main>
+  </div>
+  <section id="seo-content" class="page-about">
+    <h1>Spanish Sentence Translation Practice</h1>
+    <p>Graded A1–B2 Spanish sentence drills with spaced repetition, optional typing mode with accent helpers, and native browser speech synthesis.</p>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="answer-diff.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="sentences-data.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const mount = document.getElementById('sent-mount');
+      const dirChk = document.getElementById('chk-dir');
+      const typeChk = document.getElementById('chk-type');
+      const esc = SpanishUtils.escapeHtml;
+
+      let level = 'ALL';
+      let queue = [];
+      let idx = 0;
+      let revealed = false;
+
+      function shuffle(a) {
+        const b = a.slice();
+        for (let i = b.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [b[i], b[j]] = [b[j], b[i]];
+        }
+        return b;
+      }
+
+      function build() {
+        const pool = VecesSentencesData.SENTENCES.filter(s => level === 'ALL' || s.level === level);
+        const srs = VecesSRS.loadSRS();
+        const now = Date.now();
+        const due = pool.filter(s => srs[`s:${s.id}`] && VecesSRS.isDue(srs[`s:${s.id}`], now));
+        const fresh = pool.filter(s => !srs[`s:${s.id}`]);
+        const later = pool.filter(s => srs[`s:${s.id}`] && !VecesSRS.isDue(srs[`s:${s.id}`], now));
+        queue = [...shuffle(due), ...shuffle(fresh), ...shuffle(later)];
+        idx = 0;
+        revealed = false;
+        render();
+      }
+
+      function render() {
+        if (!queue.length || idx >= queue.length) {
+          mount.innerHTML = `
+            <div class="card empty-state">
+              <h2>All sentences reviewed!</h2>
+              <button type="button" class="btn-primary" id="btn-s-again">Start another round</button>
+            </div>`;
+          document.getElementById('btn-s-again').addEventListener('click', build);
+          return;
+        }
+        const s = queue[idx];
+        const cardId = `s:${s.id}`;
+        const esToEn = dirChk.checked;
+        const typing = typeChk.checked;
+        const prompt = esToEn ? s.es : s.en;
+        const expected = esToEn ? s.en : s.es;
+        const pct = Math.round((idx / queue.length) * 100);
+        revealed = false;
+
+        mount.innerHTML = `
+          <div class="study-progress">
+            <span>${idx + 1} / ${queue.length}</span>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <span class="level-badge ${s.level.toLowerCase()}">${s.level} · ${esc(s.topic)}</span>
+          </div>
+          <div class="drill-card">
+            <div class="prompt-main" style="font-size:clamp(1.2rem,3.4vw,1.65rem)">
+              ${esc(prompt)} ${esToEn ? Pronounce.buttonsHtml(s.es) : ''}
+            </div>
+            <div class="prompt-sub">${esc(s.note)}</div>
+            <div id="s-answer"></div>
+            <div id="s-feedback" class="hidden"></div>
+          </div>`;
+
+        const ansEl = document.getElementById('s-answer');
+        const fbEl = document.getElementById('s-feedback');
+
+        function reveal(checkRes, typedVal) {
+          revealed = true;
+          fbEl.classList.remove('hidden');
+          let cls = 'feedback-box';
+          let top = '';
+          if (checkRes) {
+            if (checkRes.exact) { cls += ' ok'; top = '<div><strong>¡Perfecto!</strong></div>'; }
+            else if (checkRes.accentWarning && checkRes.ok) {
+              cls += ' warn';
+              const d = AnswerDiff.diff(typedVal, expected);
+              top = `<div><strong>Accent check:</strong> ${AnswerDiff.toHtml(d.typed, 'diff-wrong')}</div>`;
+            } else {
+              cls += ' bad';
+              const d = AnswerDiff.diff(typedVal, expected);
+              top = `<div><strong>Compare:</strong> ${AnswerDiff.toHtml(d.typed, 'diff-wrong')}</div>`;
+            }
+          }
+          fbEl.innerHTML = `
+            <div class="${cls}">
+              ${top}
+              <div class="feedback-answer" style="font-size:1.15rem">
+                <span>${esc(expected)}</span>
+                ${!esToEn ? Pronounce.buttonsHtml(s.es) : ''}
+                ${VecesChrome.saveCardButtonHtml(s.es, s.en, s.note, 'Sentences')}
+              </div>
+            </div>
+            <div class="grade-row">
+              <button type="button" class="grade-btn g-again" data-g="1">Again <span class="grade-key">1</span><span class="grade-int">${VecesSRS.nextIntervalLabel(cardId, 1)}</span></button>
+              <button type="button" class="grade-btn g-hard" data-g="2">Hard <span class="grade-key">2</span><span class="grade-int">${VecesSRS.nextIntervalLabel(cardId, 2)}</span></button>
+              <button type="button" class="grade-btn g-good" data-g="3">Good <span class="grade-key">3</span><span class="grade-int">${VecesSRS.nextIntervalLabel(cardId, 3)}</span></button>
+              <button type="button" class="grade-btn g-easy" data-g="4">Easy <span class="grade-key">4</span><span class="grade-int">${VecesSRS.nextIntervalLabel(cardId, 4)}</span></button>
+            </div>`;
+          fbEl.querySelectorAll('.grade-btn').forEach(b => b.addEventListener('click', () => {
+            const g = Number(b.dataset.g);
+            VecesSRS.grade(cardId, g);
+            VecesChrome.flashSaved();
+            if (g === 1) queue.push(s);
+            idx += 1;
+            render();
+          }));
+        }
+
+        if (typing) {
+          ansEl.innerHTML = `
+            <form class="answer-form" id="s-form" autocomplete="off">
+              <div class="answer-input-row">
+                <input type="text" id="s-input" class="answer-input" lang="${esToEn ? 'en' : 'es'}" placeholder="Type translation…" autofocus>
+                <button type="submit" class="btn-primary">Check</button>
+              </div>
+              <div id="s-accents"></div>
+            </form>`;
+          const inp = document.getElementById('s-input');
+          if (!esToEn) SpanishUtils.attachAccentBar(inp, document.getElementById('s-accents'));
+          inp.focus();
+          document.getElementById('s-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (revealed) return;
+            const res = SpanishUtils.checkAnswer(inp.value, expected, { strictAccents: false });
+            inp.disabled = true;
+            inp.classList.add(res.ok ? 'correct' : 'wrong');
+            reveal(res, inp.value);
+          });
+        } else {
+          ansEl.innerHTML = `<div style="text-align:center"><button type="button" class="btn-primary" id="btn-s-rev">Show Answer</button></div>`;
+          document.getElementById('btn-s-rev').addEventListener('click', () => {
+            ansEl.innerHTML = '';
+            reveal(null, '');
+          });
+        }
+      }
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          level = btn.dataset.lvl;
+          build();
+        });
+      });
+      dirChk.addEventListener('change', render);
+      typeChk.addEventListener('change', render);
+
+      build();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Everyday Spanish Phrases – Tapas, Travel &amp; Slang – Veces</title>
+  <meta name="description" content="Practical Spanish phrases across 8 everyday topics with spoken audio, cultural notes, and one-click flashcard saving.">
+  <link rel="canonical" href="https://veces.meertens.dev/phrases.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <div id="header-mount"></div>
+    <main class="screen active">
+      <div class="page-intro">
+        <h2>Everyday Spanish Phrases</h2>
+        <p>Pick a topic to browse practical phrases with audio, cultural tips, and one-click Flashcards.</p>
+      </div>
+      <div class="controls-bar" id="topic-tabs"></div>
+      <div id="phrases-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    </main>
+  </div>
+  <section id="seo-content" class="page-about">
+    <h1>Everyday Spanish Phrasebook</h1>
+    <p>Useful Spanish phrases for tapas bars, travel, small talk, emergencies, shopping, work, slang, and Spain vs Latin America differences.</p>
+  </section>
+
+  <script src="srs.js"></script>
+  <script src="spanish-utils.js"></script>
+  <script src="pronounce.js"></script>
+  <script src="common.js"></script>
+  <script src="phrases-data.js"></script>
+  <script src="tapas-sprites.js"></script>
+  <script src="tapas-belt.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tabsEl = document.getElementById('topic-tabs');
+      const listEl = document.getElementById('phrases-list');
+      const esc = SpanishUtils.escapeHtml;
+      let currentId = VecesPhrasesData.PHRASE_TOPICS[0].id;
+
+      function render() {
+        tabsEl.innerHTML = VecesPhrasesData.PHRASE_TOPICS.map(t => `
+          <button type="button" class="filter-btn ${t.id === currentId ? 'active' : ''}" data-id="${t.id}">${esc(t.title)}</button>
+        `).join('');
+        tabsEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          currentId = b.dataset.id;
+          render();
+        }));
+
+        const topic = VecesPhrasesData.PHRASE_TOPICS.find(t => t.id === currentId);
+        listEl.innerHTML = topic.phrases.map(p => `
+          <div class="card" style="padding:16px 18px;display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+              <strong style="font-family:var(--font-display);font-size:1.12rem">${esc(p.es)}</strong>
+              <span style="display:inline-flex;align-items:center;gap:6px">
+                ${Pronounce.buttonsHtml(p.es)}
+                ${VecesChrome.saveCardButtonHtml(p.es, p.en, p.note, topic.title)}
+              </span>
+            </div>
+            <div>${esc(p.en)}</div>
+            ${p.note ? `<div class="dim" style="font-size:0.84rem">${esc(p.note)}</div>` : ''}
+          </div>`).join('');
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>
